@@ -18,8 +18,11 @@ import { fileURLToPath } from "node:url";
 const ITERATIONS = 310000;
 const root = path.resolve(path.dirname(fileURLToPath(import.meta.url)), "..");
 const outDir = process.argv[2];
-const username = (process.env.SITE_USERNAME || "").trim().toLowerCase();
-const password = process.env.SITE_PASSWORD || "";
+// Any characters are allowed. NFC makes "é" the same bytes however it was typed;
+// a trailing line break (easy to save into a secret by accident, impossible to
+// type in the password box) is dropped.
+const username = (process.env.SITE_USERNAME || "").normalize("NFC").trim().toLowerCase();
+const password = (process.env.SITE_PASSWORD || "").normalize("NFC").replace(/[\r\n]+$/, "");
 
 if (!outDir) { console.error("usage: node scripts/encrypt_site.mjs <out-dir>"); process.exit(2); }
 if (!username || !password) { console.error("SITE_USERNAME and SITE_PASSWORD must both be set."); process.exit(1); }
