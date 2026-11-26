@@ -17,10 +17,14 @@ concurrency:
   cancel-in-progress: true
 
 env:
-  # While "true", the site is closed: only closed.html is published (as the
-  # home page and as the 404 page, so old recipe links land on it too) and
-  # the page asks search engines not to index it. Set to "false" to reopen.
-  SITE_PRIVATE: "true"
+  # Who can see the site:
+  #   "login"  - the recipes are published encrypted behind a sign-in page;
+  #              only the username and password in the repo secrets
+  #              SITE_USERNAME and SITE_PASSWORD open them. If either secret
+  #              is missing, the "back soon" page is published instead.
+  #   "public" - the recipes are published as they are, for anyone.
+  #   "closed" - only closed.html is published.
+  SITE_ACCESS: "login"
 
 jobs:
   deploy:
@@ -31,22 +35,41 @@ jobs:
     steps:
       - uses: actions/checkout@v4
 
+      - uses: actions/setup-node@v4
+        if: env.SITE_ACCESS == 'login'
+        with:
+          node-version: 22
+
       # Publish only the site itself, not the import script or repo files.
       - name: Collect site files
-        if: env.SITE_PRIVATE != 'true'
+        env:
+          SITE_USERNAME: ${{ secrets.SITE_USERNAME }}
+          SITE_PASSWORD: ${{ secrets.SITE_PASSWORD }}
         run: |
           mkdir _site
-          cp index.html recipes.js _site/
-          if [ -d images ]; then cp -R images _site/; fi
           touch _site/.nojekyll
-
-      - name: Publish the "closed for now" page instead
-        if: env.SITE_PRIVATE == 'true'
-        run: |
-          mkdir _site
-          cp closed.html _site/index.html
-          cp closed.html _site/404.html
-          touch _site/.nojekyll
+          access="$SITE_ACCESS"
+          if [ "$access" = "login" ] && { [ -z "$SITE_USERNAME" ] || [ -z "$SITE_PASSWORD" ]; }; then
+            echo "::warning::SITE_USERNAME / SITE_PASSWORD secrets are not set, so the 'back soon' page is published instead."
+            access="closed"
+          fi
+          case "$access" in
+            public)
+              cp index.html recipes.js _site/
+              if [ -d images ]; then cp -R images _site/; fi
+              ;;
+            login)
+              # index.html becomes the sign-in page holding the encrypted site
+              # (recipes.js is inside it). Pictures are published as files.
+              node scripts/encrypt_site.mjs _site
+              cp _site/index.html _site/404.html
+              if [ -d images ]; then cp -R images _site/; fi
+              ;;
+            *)
+              cp closed.html _site/index.html
+              cp closed.html _site/404.html
+              ;;
+          esac
 
       - uses: actions/configure-pages@v5
 
