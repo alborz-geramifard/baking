@@ -1,0 +1,161 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<meta name="robots" content="noindex, nofollow, noarchive">
+<meta name="color-scheme" content="light dark">
+<title>Baking with Alborz · sign in</title>
+<!--
+  Sign-in page for the published site. scripts/encrypt_site.mjs fills in
+  PAYLOAD below with the whole site (index.html with recipes.js inlined),
+  gzipped and encrypted with AES-GCM under a key made from the username and
+  password. Only the right pair can decrypt it; nothing readable is published.
+-->
+<style>
+  :root {
+    --bg: #fbf6ef; --paper: #fffdf9; --ink: #2d211b; --ink-soft: #6f5d52;
+    --line: #e7dacb; --accent: #c0573f; --accent-ink: #fff; --field: #fff;
+    --serif: "Iowan Old Style", "Palatino Linotype", Palatino, Georgia, serif;
+    --sans: -apple-system, BlinkMacSystemFont, "Segoe UI", system-ui, sans-serif;
+  }
+  @media (prefers-color-scheme: dark) {
+    :root { --bg: #1b1512; --paper: #2a211c; --ink: #f3e9df; --ink-soft: #bba696; --line: #3d3029; --accent: #e98a70; --accent-ink: #1b1512; --field: #1f1915; }
+  }
+  html, body { height: 100%; }
+  body {
+    margin: 0; display: grid; place-items: center; padding: 24px; box-sizing: border-box;
+    background: var(--bg); color: var(--ink); font-family: var(--sans); line-height: 1.55;
+  }
+  main {
+    width: 100%; max-width: 400px; box-sizing: border-box; text-align: center; background: var(--paper);
+    border: 1px solid var(--line); border-radius: 22px; padding: 36px 28px 30px;
+  }
+  .cake { font-size: 48px; line-height: 1; }
+  h1 { font-family: var(--serif); font-weight: 500; font-size: 28px; margin: 14px 0 4px; }
+  .lede { margin: 0 0 22px; color: var(--ink-soft); }
+  form { display: grid; gap: 14px; text-align: left; }
+  label { display: grid; gap: 5px; font-size: 14px; font-weight: 600; }
+  input[type=text], input[type=password] {
+    font: inherit; font-weight: 400; color: var(--ink); background: var(--field);
+    border: 1px solid var(--line); border-radius: 12px; padding: 11px 13px;
+  }
+  input:focus-visible { outline: 2px solid var(--accent); outline-offset: 1px; border-color: transparent; }
+  .remember { display: flex; align-items: center; gap: 8px; font-weight: 400; color: var(--ink-soft); }
+  .remember input { width: 17px; height: 17px; accent-color: var(--accent); margin: 0; }
+  button {
+    font: inherit; font-weight: 600; color: var(--accent-ink); background: var(--accent);
+    border: 0; border-radius: 12px; padding: 12px; cursor: pointer; margin-top: 4px;
+  }
+  button:disabled { opacity: .65; cursor: progress; }
+  button:focus-visible { outline: 2px solid var(--ink); outline-offset: 2px; }
+  .error { min-height: 1.4em; margin: 0; font-size: 14px; color: var(--accent); text-align: center; }
+  noscript p { color: var(--ink-soft); }
+</style>
+</head>
+<body>
+<main>
+  <div class="cake" aria-hidden="true">🎂</div>
+  <h1>Baking with Alborz</h1>
+  <p class="lede">Please sign in to see the recipes.</p>
+  <noscript><p>This page needs JavaScript to sign in.</p></noscript>
+  <form id="login" autocomplete="on" hidden>
+    <label>Username
+      <input type="text" name="username" id="username" autocomplete="username" autocapitalize="none" autocorrect="off" spellcheck="false" required>
+    </label>
+    <label>Password
+      <input type="password" name="password" id="password" autocomplete="current-password" required>
+    </label>
+    <label class="remember"><input type="checkbox" id="remember" checked> Keep me signed in on this device</label>
+    <button type="submit" id="submit">Sign in</button>
+    <p class="error" id="error" role="alert" aria-live="polite"></p>
+  </form>
+</main>
+<script>
+(() => {
+  const PAYLOAD = /*PAYLOAD*/null;
+  const STORE_KEY = "baking-site-key";
+  const form = document.getElementById("login");
+  const errorEl = document.getElementById("error");
+  const button = document.getElementById("submit");
+  const enc = new TextEncoder();
+  const fromB64 = s => Uint8Array.from(atob(s), c => c.charCodeAt(0));
+  const toB64 = bytes => btoa(String.fromCharCode(...new Uint8Array(bytes)));
+
+  // Must match scripts/encrypt_site.mjs exactly.
+  async function deriveKey(username, password) {
+    // NFC: "é" typed on any device is the same bytes. Any character is allowed.
+    const user = username.normalize("NFC").trim().toLowerCase();
+    password = password.normalize("NFC");
+    const salt = await crypto.subtle.digest("SHA-256", enc.encode("baking-with-alborz/v1/" + user));
+    const base = await crypto.subtle.importKey("raw", enc.encode(user + "\u0000" + password), "PBKDF2", false, ["deriveBits"]);
+    return crypto.subtle.deriveBits({ name: "PBKDF2", hash: "SHA-256", salt, iterations: PAYLOAD.iterations }, base, 256);
+  }
+
+  // Throws if the key is wrong (AES-GCM checks it).
+  async function decrypt(rawKey) {
+    const key = await crypto.subtle.importKey("raw", rawKey, "AES-GCM", false, ["decrypt"]);
+    const gz = await crypto.subtle.decrypt({ name: "AES-GCM", iv: fromB64(PAYLOAD.iv) }, key, fromB64(PAYLOAD.data));
+    const stream = new Blob([gz]).stream().pipeThrough(new DecompressionStream("gzip"));
+    return new Response(stream).text();
+  }
+
+  function show(html) {
+    document.open();
+    document.write(html);
+    document.close();
+  }
+
+  function forget() {
+    try { localStorage.removeItem(STORE_KEY); sessionStorage.removeItem(STORE_KEY); } catch (e) {}
+  }
+
+  async function tryRemembered() {
+    let saved = null;
+    try { saved = localStorage.getItem(STORE_KEY) || sessionStorage.getItem(STORE_KEY); } catch (e) {}
+    if (!saved) return false;
+    try { show(await decrypt(fromB64(saved))); return true; }
+    catch (e) { forget(); return false; }  // credentials changed since: ask again
+  }
+
+  form.addEventListener("submit", async e => {
+    e.preventDefault();
+    errorEl.textContent = "";
+    button.disabled = true;
+    button.textContent = "Signing in…";
+    try {
+      const raw = await deriveKey(form.username.value, form.password.value);
+      let html;
+      try { html = await decrypt(raw); }
+      catch (err) {
+        errorEl.textContent = "That username and password don't match.";
+        form.password.select();
+        return;
+      }
+      forget();
+      try { (document.getElementById("remember").checked ? localStorage : sessionStorage).setItem(STORE_KEY, toB64(raw)); } catch (err) {}
+      show(html);
+    } catch (err) {
+      errorEl.textContent = "Sorry, this browser can't open the site. Try an up-to-date browser.";
+    } finally {
+      button.disabled = false;
+      button.textContent = "Sign in";
+    }
+  });
+
+  if (!PAYLOAD) {
+    document.querySelector(".lede").textContent = "The kitchen is closed for a little while. Please check back soon.";
+    return;
+  }
+  // Opening the address with ?signout forgets the saved sign-in on this device.
+  if (new URLSearchParams(location.search).has("signout")) {
+    forget();
+    history.replaceState(null, "", location.pathname + location.hash);
+  }
+  tryRemembered().then(ok => {
+    if (!ok) { form.hidden = false; document.getElementById("username").focus(); }
+  });
+})();
+</script>
+</body>
+</html>
