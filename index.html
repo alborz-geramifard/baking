@@ -249,6 +249,22 @@
   .credit small { display: block; color: var(--ink-soft); font-size: 13px; line-height: 1.35; margin-top: 1px; }
   .credit .go { margin-left: auto; color: var(--ink-soft); flex: none; }
   @media print { .credits .go { display: none; } .credit small::after { content: " · " attr(data-url); } }
+  /* The recipe's video (e.g. an Instagram reel), under the credits: a card with its cover that opens the video */
+  .video { margin-top: 22px; }
+  .video:empty { display: none; }
+  .video h2 { display: flex; align-items: center; gap: 7px; font-family: var(--sans); font-size: 12px; letter-spacing: .22em; text-transform: uppercase; color: var(--accent); font-weight: 600; margin: 0 0 10px; }
+  .video-card {
+    display: flex; align-items: center; gap: 12px; max-width: 520px; padding: 8px 16px 8px 8px; border-radius: 16px;
+    background: var(--paper); border: 1px solid var(--line); color: var(--ink); text-decoration: none; transition: border-color .2s, transform .2s;
+  }
+  .video-card:hover, .video-card:focus-visible { border-color: var(--accent); transform: translateY(-1px); }
+  .video-thumb { position: relative; flex: none; width: 54px; height: 84px; border-radius: 10px; overflow: hidden; background: var(--bg-2); box-shadow: 0 0 0 1px var(--line); }
+  .video-thumb img { width: 100%; height: 100%; object-fit: cover; display: block; }
+  .video-thumb i { position: absolute; inset: 0; display: grid; place-items: center; font-style: normal; font-size: 18px; color: #fff; text-shadow: 0 1px 4px rgba(0,0,0,.6); }
+  .video-card b { display: block; font-weight: 600; font-size: 15px; }
+  .video-card small { display: block; color: var(--ink-soft); font-size: 13px; line-height: 1.35; margin-top: 1px; }
+  .video-card .go { margin-left: auto; color: var(--ink-soft); flex: none; }
+  @media print { .video-thumb, .video-card .go { display: none; } .video-card small::after { content: " · " attr(data-url); } }
   /* Photos from my Instagram, under the credits */
   .insta { margin-top: 22px; }
   .insta:empty { display: none; }
@@ -933,6 +949,7 @@
         <ul class="pills" id="rPills"></ul>
         <div class="layer-stack" id="rLayers" hidden></div>
         <section class="credits" id="rCredits" aria-label="Credits"></section>
+        <section class="video" id="rVideo" aria-label="Video"></section>
         <section class="insta" id="rInsta" aria-label="Photos from Instagram"></section>
       </div>
       <div class="art" id="rArt"></div>
@@ -1022,6 +1039,7 @@
   const NAMES = new Map([
     ["Walnut Persian Cookie", { en: "Walnut Cookies", fa: "شیرینی گردویی" }],
     ["Shirini Nargili Irani (Persian Coconut Cookies)", { en: "Coconut Cookies", fa: "شیرینی نارگیلی" }],
+    ["Denmark Sweet", { en: "Denmark Sweet", fa: "شیرینی دانمارکی" }],
   ].map(([t, v]) => [titleKey(t), v]));
   const RECIPES = (window.RECIPES || [])
     .filter((r) => !HIDDEN.has(titleKey(r.title)))
@@ -1157,6 +1175,11 @@
         url: /^https?:\/\//i.test(c?.url || "") ? c.url : "", icon: c?.icon && safeImg(c.icon) ? c.icon : "" }))
       .filter((c) => c.name);
     r.search += r.credits.map((c) => " " + c.name.toLowerCase()).join("");
+    // A video of the recipe being made (e.g. an Instagram reel): { url, by, date, poster }, written in recipes.js.
+    const v = r.video || {};
+    r.vid = /^https:\/\//i.test(v.url || "") ? { url: v.url, by: String(v.by || "").trim(), date: String(v.date || ""),
+      poster: v.poster && safeImg(v.poster) ? v.poster : "" } : null;
+    if (r.vid) r.search += " video reel " + r.vid.by.toLowerCase();
   });
 
   /* Credits: listed, with links, on the recipe page only. The cards in the grid don't mention them. */
@@ -1179,6 +1202,18 @@
     return `<h2>${IG_ICO}From my Instagram</h2><ul class="insta-shots">${shots.map((src, i) =>
       `<li><button type="button" data-shot="${esc(src)}" aria-label="Show photo ${i + 1} of ${shots.length}"${src === r.photo ? ' aria-pressed="true"' : ""}><img src="${esc(src)}" alt="" decoding="async"></button></li>`).join("")}</ul>`
       + (posts.length ? `<p class="insta-links">${posts.map((p, i) => `<a href="${esc(p.url)}" target="_blank" rel="noopener">${posts.length > 1 ? `See post ${i + 1} on Instagram` : "See the post on Instagram"}${GO_ICO}</a>`).join("")}</p>` : "");
+  };
+
+  /* The recipe's video, on the recipe page: one card linking to it (opens on its own site, e.g. Instagram). */
+  const PLAY_ICO = '<svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect x="2" y="4" width="20" height="16" rx="4"/><path d="m10 9 5 3-5 3z" fill="currentColor"/></svg>';
+  const videoHTML = (r) => {
+    if (!r.vid) return "";
+    const v = r.vid, site = /instagram\.com/i.test(v.url) ? "Instagram" : new URL(v.url).hostname.replace(/^www\./, "");
+    const when = /^\d{4}-\d{2}-\d{2}$/.test(v.date) ? new Date(v.date + "T12:00:00").toLocaleDateString("en-US", { month: "long", day: "numeric", year: "numeric" }) : "";
+    const meta = [v.by && `by ${v.by}`, when].filter(Boolean).join(" · ");
+    return `<h2>${PLAY_ICO}Watch the video</h2><a class="video-card" href="${esc(v.url)}" target="_blank" rel="noopener">`
+      + (v.poster ? `<span class="video-thumb"><img src="${esc(v.poster)}" alt="" decoding="async" onerror="this.parentNode.remove()"><i aria-hidden="true">▶</i></span>` : "")
+      + `<span><b>Watch it being made on ${esc(site)}</b>${meta ? `<small data-url="${esc(v.url)}">${esc(meta)}</small>` : ""}</span>${GO_ICO}</a>`;
   };
 
   /* The recipe's name as HTML: English, then the Farsi name (if any) in parentheses in a Farsi font. */
@@ -2801,6 +2836,7 @@
     ls.innerHTML = ls.hidden ? "" : `${PILL_ICO.layers}<span>${layerStackHTML(r.layerInfo)}</span>`;
     $("#rArt").innerHTML = artHTML(r) + `<span class="polaroid-cap${r.name.length > 20 ? " long" : ""}" aria-hidden="true">${esc(r.name)}</span>`;
     $("#rCredits").innerHTML = creditsHTML(r);
+    $("#rVideo").innerHTML = videoHTML(r);
     $("#rInsta").innerHTML = instaHTML(r);
     $(".recipe-top").style.setProperty("--tint", PALETTES[(FLAVOURS.find(([re]) => re.test(r.title)) || [, hash(r.title) % PALETTES.length])[1]].bg2);
     renderGlance(r);
