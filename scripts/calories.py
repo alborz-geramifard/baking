@@ -80,7 +80,9 @@ RECIPES = {
         ("chocolate", 180), ("heavy cream", 100), ("milk", 100), ("instant coffee", TSP_COFFEE), ("milk", 45),
         ] + RIBBON,
     "chocolate-hazelnut-mocha-mousse-cheesecake-8-inch": [  # the note's ingredient list (its steps use a bit less)
-        ("oreo", 250), ("butter", 85), ("cream cheese", 680), ("sugar", 140), ("dark chocolate 60-70%", 240),
+        # dark chocolate: the list's 220 g (cheesecake, mousse) + 20 g (crunch), plus the ganache's 100 g, which the
+        # list leaves out though it counts the ganache's cream and butter
+        ("oreo", 250), ("butter", 85), ("cream cheese", 680), ("sugar", 140), ("dark chocolate 60-70%", 240 + 100),
         ("sour cream", 180), ("egg", 3 * EGG), ("vanilla", TSP_VANILLA), ("instant coffee", 3.5 * TSP_COFFEE),
         ("wafer sheets", 60), ("nutella", 220), ("gelatin", 5), ("heavy cream", 460)],
     "chocolate-mousse-cake-with-raspberry": SPONGE + [
@@ -96,10 +98,12 @@ RECIPES = {
         ("sour cream", 43), ("vanilla", TSP_VANILLA / 2), ("orange zest", 4), ("orange juice", 174), ("flour", 59),
         ("baking powder", 1), ("hazelnuts", 30), ("biscoff biscuits", 58), ("nutella", 229),
         ("dark chocolate 60-70%", 132), ("gelatin", 10), ("heavy cream", 487)],
-    "flour-mousse-cake": [  # the note's ingredient list, plus what only its steps name (coconut, Nutella)
+    "flour-mousse-cake": [  # the note's ingredient list, plus what only its steps name (coconut, Nutella, walnuts)
         ("heavy cream", 1200), ("vanilla", TSP_VANILLA), ("dark chocolate 60-70%", 650), ("coconut cream", 60),
-        ("coffee", 60 + 120), ("egg", 10 * EGG), ("sugar", 250), ("powdered sugar", 8),
-        ("dried coconut", 30), ("nutella", 85)],
+        ("coffee", 60 + 120), ("egg", 10 * EGG),
+        ("sugar", 200 + 75),  # the steps' 200 g (cake) + 75 g (syrup); the list says 250
+        ("powdered sugar", 8), ("dried coconut", 30), ("nutella", 85),
+        ("walnuts", 40)],  # "add grounded walnut", no amount: ~40 g, as for the walnuts on Chocolate Coconut
     "ginger-cookies": [
         ("butter", 170), ("brown sugar", 230), ("egg", EGG), ("molasses", 93), ("vanilla", TSP_VANILLA),
         ("flour", 250), ("spices", 4 * TSP_SPICE), ("sugar", 25)],  # rolling sugar "as needed": ~2 tbsp
@@ -158,6 +162,7 @@ RECIPES = {
 
 OPTIONAL = {  # (label, ingredients) for parts the recipe marks optional
     "banana-bread": [("chocolate chips", [("chocolate chips", 100)])],
+    "biscoff-yemeni-milk-cake-8-8-inch-square": [("whole biscuits", [("biscoff biscuits", 9 * 7.5)])],  # 8-10, 7.5 g each
     "chocolate-banana-8-inch-round": [("mirror glaze", MIRROR_GLAZE)],
     "chocolate-coconut-8-inch-round": [("mirror glaze", MIRROR_GLAZE)],
     "chocolate-hazelnut-coconut-mousse-cake-5-layers": [("mirror glaze", MIRROR_GLAZE)],
