@@ -63,6 +63,63 @@ def renamed(title):
     return next((new for old, new in TITLE_RENAMES.items() if title_key(old) == title_key(title)), title)
 
 
+# Every step names how much of each ingredient it uses, so nobody has to look back at the list mid-bake.
+# Notes whose steps left an amount out get it filled in here, keyed by published title (matched like
+# DEFAULT_EXCLUDE): each pair is (text in the imported note, text to show), applied after standardize_units.
+# A pair whose text isn't in the note (e.g. the note was fixed in Apple Notes) is skipped.
+_G = '<span style="font-size: 20px">'
+
+
+def _b(t):  # bold amount inside a 20px ginger-cookies step, like the note's own bold times
+    return f'</span><b>{_G}{t}</span></b>{_G}'
+
+
+STEP_AMOUNTS = {
+    "Ginger Cookies": [
+        (f"{_G}Mix the softened butter and brown sugar until",
+         f"{_G}Mix {_b('1½ sticks (170 g)')} softened butter and {_b('¾ cup (230 g)')} brown sugar until"),
+        (f"{_G}Add the egg, molasses, and vanilla extract.",
+         f"{_G}Add {_b('1')} egg, {_b('⅓ cup (93 g)')} molasses, and {_b('1 tsp')} vanilla extract."),
+        (f"{_G}In a separate bowl, whisk together the flour, ginger, cinnamon, baking soda, cloves, nutmeg if using, and salt.",
+         f"{_G}In a separate bowl, whisk together {_b('2 cups (250 g)')} flour, {_b('2 tsp')} ginger, {_b('1 tsp')} cinnamon, "
+         f"{_b('1 tsp')} baking soda, {_b('½ tsp')} cloves, {_b('½ tsp')} nutmeg if using, and {_b('¼ tsp')} salt."),
+        (f"{_G}Roll each portion in granulated sugar",
+         f"{_G}Roll each portion in granulated sugar (as much as you need to coat it)"),
+    ],
+    "Orange Coffee Mousse Cake": [
+        (">Fold in the chopped walnuts.<", ">Fold in the 80 g chopped toasted walnuts.<"),
+        (">Fold in 1 tbsp (6 g) orange zest.<", ">Fold in 1 tbsp (6 g) orange zest and 50 g finely chopped toasted walnuts.<"),
+        (">Spread a thin layer of orange marmalade on each layer (optional).<",
+         ">Spread a thin layer of orange marmalade on each layer, 80–100 g in total (optional).<"),
+    ],
+    "Chocolate Coffee Banana Walnut Cake - 3 layers": [
+        (">Fold in the chopped walnuts.<", ">Fold in the 80 g chopped toasted walnuts.<"),
+        (">Mash 1 medium banana until completely smooth.<", ">Mash 1 medium banana (90–100 g) until completely smooth.<"),
+    ],
+    "Walnut–Raisin Bundt Cake": [
+        (">toasted walnuts<", ">100 g toasted walnuts<"),
+        (">soaked raisins. Pat dry<", ">100 g soaked raisins. Pat dry<"),
+    ],
+    "Walnute Sponge Coffee Cake": [
+        ("Add coffee mixture + vanilla and mix", "Add coffee mixture + 5 g (1 tsp) vanilla and mix"),
+        ("Sift together 130 g cake flour + baking powder", "Sift together 130 g cake flour + 20 g cornstarch + baking powder"),
+    ],
+    "Flour Mousse Cake": [
+        (">Mix (machine) egg whites, medium speed", ">Mix (machine) egg whites (10), medium speed"),
+    ],
+}
+
+
+def add_step_amounts(title, body):
+    """Fill in the amounts a note's steps leave out (see STEP_AMOUNTS)."""
+    for name, fixes in STEP_AMOUNTS.items():
+        if title_key(name) == title_key(title):
+            for old, new in fixes:
+                if new not in body:
+                    body = body.replace(old, new, 1)
+    return body
+
+
 EXTRA_EXCLUDE = []  # filled from --exclude: leave out notes whose title contains any of these
 
 
@@ -386,7 +443,7 @@ def write(recipes, out):
         if renamed(r["title"]) != r["title"]:
             r["aliases"] = [slugify(r["title"], set())]
             r["title"] = renamed(r["title"])
-        r["body"] = standardize_units(drop_farsi_translation(r["body"]))
+        r["body"] = add_step_amounts(r["title"], standardize_units(drop_farsi_translation(r["body"])))
     recipes.sort(key=lambda r: r["title"].lower())
     kept = existing_extras(out)
     data = []
