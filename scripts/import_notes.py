@@ -421,6 +421,7 @@ def write(recipes, out):
                    "// Add \"glance\" for a checked ingredient count and total time: {\"ingredients\": how many different\n"
                    "// ingredients, \"hands\": minutes of manual work, \"cook\" and \"wait\": lists of [step, minutes]}. The page\n"
                    "// adds them up; without it, it estimates both from the note. Re-check it when the note changes.\n"
+                   "// glance.kcal (calories for the whole recipe) and kcalOptional come from scripts/calories.py.\n"
                    "// Add \"size\" (e.g. \"6×6 inch square\") for the size pill of a cake whose title doesn't give its pan size.\n"
                    "// Add \"instagram\" for photos from Instagram: a list of {\"url\" (the post), \"date\", \"photos\"} (photos =\n"
                    "// files in images/instagram/). Its first photo becomes the recipe's photo, ahead of the note's own picture\n"
