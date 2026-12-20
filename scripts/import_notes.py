@@ -522,6 +522,12 @@ def main():
     else:
         recipes = from_dir(" ".join(a.dir))
     write(recipes, a.out)
+    # small copies of the (new) photos for the cards; skipped quietly if Pillow isn't installed
+    try:
+        import make_thumbs
+        make_thumbs.main()
+    except ImportError:
+        print("Tip: pip install pillow, then run python3 scripts/make_thumbs.py for the card thumbnails.")
 
 
 if __name__ == "__main__":

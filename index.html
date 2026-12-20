@@ -517,28 +517,32 @@
       --c3-ink: #1b1512; --c-other-ink: #fff;
     }
   }
-  /* paper grain over everything */
+  /* paper grain over everything: plain see-through noise (dark specks on light paper, light specks in dark mode).
+     No mix-blend-mode: blending a full-screen layer made the browser re-composite the whole page on every
+     scroll and animation frame. */
   body::after {
-    content: ""; position: fixed; inset: 0; z-index: 100; pointer-events: none; opacity: .07; mix-blend-mode: multiply;
+    content: ""; position: fixed; inset: 0; z-index: 100; pointer-events: none; opacity: .07;
     background-image: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='220' height='220'%3E%3Cfilter id='n'%3E%3CfeTurbulence type='fractalNoise' baseFrequency='.85' numOctaves='3' stitchTiles='stitch'/%3E%3CfeColorMatrix values='0 0 0 0 .3 0 0 0 0 .2 0 0 0 0 .1 0 0 0 .9 0'/%3E%3C/filter%3E%3Crect width='100%25' height='100%25' filter='url(%23n)'/%3E%3C/svg%3E");
   }
-  @media (prefers-color-scheme: dark) { body::after { mix-blend-mode: screen; opacity: .05; } }
+  @media (prefers-color-scheme: dark) { body::after { opacity: .035; background-image: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='220' height='220'%3E%3Cfilter id='n'%3E%3CfeTurbulence type='fractalNoise' baseFrequency='.85' numOctaves='3' stitchTiles='stitch'/%3E%3CfeColorMatrix values='0 0 0 0 .96 0 0 0 0 .9 0 0 0 0 .82 0 0 0 .9 0'/%3E%3C/filter%3E%3Crect width='100%25' height='100%25' filter='url(%23n)'/%3E%3C/svg%3E"); } }
 
   /* --- living banner: drifting colour blobs + floating ingredients with pointer parallax --- */
   .banner { --px: 0; --py: 0; isolation: isolate; }
-  .aurora { position: absolute; inset: -20%; z-index: -1; pointer-events: none; filter: blur(60px); opacity: .55; }
-  .aurora i { position: absolute; border-radius: 50%; animation: drift 22s ease-in-out infinite alternate; }
-  .aurora i:nth-child(1) { width: 46vw; height: 46vw; left: 50%; top: 0; background: color-mix(in srgb, var(--accent-2) 70%, transparent); }
-  .aurora i:nth-child(2) { width: 38vw; height: 38vw; left: 5%; top: 40%; background: color-mix(in srgb, var(--accent) 45%, transparent); animation-duration: 28s; animation-delay: -8s; }
-  .aurora i:nth-child(3) { width: 30vw; height: 30vw; left: 70%; top: 50%; background: color-mix(in srgb, #e9a5b3 55%, transparent); animation-duration: 34s; animation-delay: -15s; }
+  /* Each blob is a soft radial gradient on its own layer, so drifting it is a compositor-only transform.
+     (It used to be solid circles under a 60 px blur filter, which the browser re-blurred over the whole banner
+     every frame they moved.) The gradient's fade, and the blobs being a little larger, stand in for the blur. */
+  .aurora { position: absolute; inset: -20%; z-index: -1; pointer-events: none; opacity: .55; }
+  .aurora i { position: absolute; border-radius: 50%; animation: drift 22s ease-in-out infinite alternate; will-change: transform;
+    background: radial-gradient(closest-side, var(--blob) 45%, color-mix(in srgb, var(--blob) 50%, transparent) 72%, transparent); }
+  .aurora i:nth-child(1) { width: 54vw; height: 54vw; left: calc(50% - 4vw); top: -4vw; --blob: color-mix(in srgb, var(--accent-2) 70%, transparent); }
+  .aurora i:nth-child(2) { width: 46vw; height: 46vw; left: calc(5% - 4vw); top: calc(40% - 4vw); --blob: color-mix(in srgb, var(--accent) 45%, transparent); animation-duration: 28s; animation-delay: -8s; }
+  .aurora i:nth-child(3) { width: 38vw; height: 38vw; left: calc(70% - 4vw); top: calc(50% - 4vw); --blob: color-mix(in srgb, #e9a5b3 55%, transparent); animation-duration: 34s; animation-delay: -15s; }
   @keyframes drift { 0% { transform: translate(0, 0) scale(1); } 50% { transform: translate(-6vw, 4vw) scale(1.12); } 100% { transform: translate(4vw, -3vw) scale(.94); } }
-  /* Floating ingredients. Drift: separate, smoothly eased x / y / tilt loops of different lengths (registered
-     custom properties so they blend), so each icon traces a soft, never-repeating path instead of bobbing.
+  /* Floating ingredients. Drift: separate, smoothly eased x / y / tilt loops of different lengths (y on a wrapper,
+     x and tilt on the icon, each its own transform property so they layer and stay on the compositor), so each
+     icon traces a soft, never-repeating path instead of bobbing.
      Personality: now and then one does its own little trick (whisk whisks, wheat sways, cake jiggles…), and with
      a mouse they scoot shyly out of the cursor's way. Click the portrait and they cheer. */
-  @property --fx { syntax: "<length>"; inherits: false; initial-value: 0px; }
-  @property --fy { syntax: "<length>"; inherits: false; initial-value: 0px; }
-  @property --fr { syntax: "<angle>"; inherits: false; initial-value: 0deg; }
   .floaters { position: absolute; inset: 0; pointer-events: none; z-index: 0; transition: opacity 1.2s var(--ease-out); }
   .banner.hush .floaters { opacity: .35; }
   .floaters span {
@@ -548,14 +552,15 @@
     transition: transform 2.4s cubic-bezier(.22, .61, .36, 1), translate .9s cubic-bezier(.34, 1.5, .5, 1);
   }
   .floaters svg.ic { filter: url(#floater-shade); } /* no badge, no drop shadow — just a soft inner shade */
-  .floaters span > svg {
-    translate: var(--fx) var(--fy); rotate: var(--fr);
-    animation: fx var(--dx, 9s) ease-in-out infinite alternate, fy var(--dy, 7s) ease-in-out infinite alternate, fr var(--dr, 13s) ease-in-out infinite alternate;
+  .floaters span > i { display: block; width: 100%; height: 100%; animation: fy var(--dy, 7s) ease-in-out infinite alternate; animation-delay: var(--delay, 0s); }
+  .floaters span > i > svg {
+    display: block; will-change: transform;
+    animation: fx var(--dx, 9s) ease-in-out infinite alternate, fr var(--dr, 13s) ease-in-out infinite alternate;
     animation-delay: var(--delay, 0s);
   }
-  @keyframes fx { from { --fx: -5px; } to { --fx: 5px; } }
-  @keyframes fy { from { --fy: 3px; } to { --fy: -8px; } }
-  @keyframes fr { from { --fr: -3deg; } to { --fr: 3deg; } }
+  @keyframes fx { from { translate: -5px 0; } to { translate: 5px 0; } }
+  @keyframes fy { from { translate: 0 3px; } to { translate: 0 -8px; } }
+  @keyframes fr { from { rotate: -3deg; } to { rotate: 3deg; } }
   /* confetti specks when a burst icon pops */
   .burst i { position: absolute; left: -3px; top: -3px; width: 6px; height: 6px; border-radius: 50%; }
   .banner-inner { z-index: 1; }
@@ -674,12 +679,9 @@
   .tip.on { opacity: 1; }
   .tip b { font-weight: 600; }
 
-  /* view transitions: card art morphs into the recipe art */
-  ::view-transition-old(root), ::view-transition-new(root) { animation-duration: .35s; }
-  ::view-transition-group(cake-art) { animation-duration: .55s; animation-timing-function: cubic-bezier(.2, .8, .2, 1); }
 
   @media (prefers-reduced-motion: reduce) {
-    .aurora i, .floaters span, .floaters span > svg, .art svg .steam path { animation: none !important; }
+    .aurora i, .floaters span, .floaters span > i, .floaters span > i > svg, .art svg .steam path { animation: none !important; }
     .brow .bico svg { transition: none; }
     .tilt { --rx: 0deg !important; --ry: 0deg !important; }
   }
@@ -746,13 +748,15 @@
   }
 
   /* --- portrait: the ring slowly turns (the photo and speech bubble are simply there on first show) --- */
-  @property --ring { syntax: "<angle>"; inherits: false; initial-value: 200deg; }
-  .baker-frame {
-    background: conic-gradient(from var(--ring), var(--accent), var(--accent-2), var(--accent));
-    animation: ring 16s linear infinite;
+  /* The ring is its own layer turned with `rotate` (a compositor-only animation), rather than repainting the
+     conic gradient every frame from an animated custom property. Turning the circle looks the same. */
+  .baker-frame::before {
+    content: ""; position: absolute; inset: 0; z-index: -2; border-radius: 50%; pointer-events: none; /* under the burst layer (-1) */
+    background: conic-gradient(from 200deg, var(--accent), var(--accent-2), var(--accent));
+    animation: ring 16s linear infinite; will-change: transform;
   }
-  .baker-frame.pop { animation: pop .5s cubic-bezier(.3, 1.6, .5, 1), ring 16s linear infinite; }
-  @keyframes ring { to { --ring: 560deg; } }
+  @keyframes ring { to { rotate: 360deg; } }
+  @media (prefers-reduced-motion: reduce) { .baker-frame::before { animation: none; } }
 
   /* --- featured cake: the first one is simply there; each later cake wipes in, and a thin timer shows when the next one is due --- */
   .feature-fade { animation: none; }
@@ -806,12 +810,8 @@
   .card:hover .pill svg, .card:focus-visible .pill svg { animation: wig .6s ease-in-out both; animation-delay: calc(var(--pi, 0) * 60ms); }
   @keyframes wig { 0%, 100% { rotate: 0deg; } 30% { rotate: -16deg; scale: 1.2; } 65% { rotate: 12deg; } }
 
-  /* searching / sorting: cards glide to their new places, leavers shrink away, newcomers pop in */
-  ::view-transition-group(.card) { animation-duration: .55s; animation-timing-function: cubic-bezier(.3, 1.25, .4, 1); }
-  ::view-transition-old(.card):only-child { animation: cardOut .25s ease-in both; }
-  ::view-transition-new(.card):only-child { animation: cardIn .45s cubic-bezier(.3, 1.4, .5, 1) both; }
-  @keyframes cardOut { to { opacity: 0; scale: .8; } }
-  @keyframes cardIn { from { opacity: 0; scale: .8; } }
+  /* searching / sorting: cards glide to their new places and newcomers pop in (regrid() in the script) */
+  .card[hidden] { display: none; }
   .empty .sec-ic { display: block; width: 64px; height: 64px; margin: 0 auto 14px; animation: sway 2.4s ease-in-out infinite; transform-origin: 50% 90%; }
   @keyframes sway { 0%, 100% { rotate: -9deg; } 50% { rotate: 9deg; } }
 
@@ -896,7 +896,7 @@
       <div>
         <figure class="baker">
           <div class="baker-frame" role="button" tabindex="0" aria-label="Say hi — ingredients pop out from behind the portrait">
-            <img src="images/baker-portrait.webp" alt="Anime-style illustration of me as a baker, in a chef's hat and apron" width="1024" height="1024" onerror="this.closest('.baker').remove()">
+            <img src="images/thumbs/baker-portrait.webp" data-full="images/baker-portrait.webp" alt="Anime-style illustration of me as a baker, in a chef's hat and apron" width="1024" height="1024" onerror="if (this.dataset.full) { this.src = this.dataset.full; delete this.dataset.full; } else this.closest('.baker').remove()">
             <span class="spark s1" aria-hidden="true">✦</span>
             <span class="spark s2" aria-hidden="true">✦</span>
           </div>
@@ -926,7 +926,7 @@
     </div>
     <section class="grid" id="grid" aria-live="polite"></section>
   </main>
-  <footer><span class="sign"><img class="sign-avatar" src="images/baker-portrait.webp" alt="Alborz" width="72" height="72" onerror="this.replaceWith(this.alt)"></span>Baked with love <span class="slice" aria-hidden="true"></span> · <time id="indexDate"></time></footer>
+  <footer><span class="sign"><img class="sign-avatar" src="images/thumbs/baker-portrait.webp" data-full="images/baker-portrait.webp" alt="Alborz" width="72" height="72" decoding="async" onerror="if (this.dataset.full) { this.src = this.dataset.full; delete this.dataset.full; } else this.replaceWith(this.alt)"></span>Baked with love <span class="slice" aria-hidden="true"></span> · <time id="indexDate"></time></footer>
 </div>
 
 <!-- ============ RECIPE ============ -->
@@ -987,7 +987,7 @@
     <p class="comments-sub">Baked this? Tell me how it went, or ask a question. Sign in with GitHub to post.</p>
     <div class="giscus" id="giscus"></div>
   </section>
-  <footer><span class="sign"><img class="sign-avatar" src="images/baker-portrait.webp" alt="Alborz" width="72" height="72" onerror="this.replaceWith(this.alt)"></span>Baked with love <span class="slice" aria-hidden="true"></span> · <time id="recipeDate"></time></footer>
+  <footer><span class="sign"><img class="sign-avatar" src="images/thumbs/baker-portrait.webp" data-full="images/baker-portrait.webp" alt="Alborz" width="72" height="72" decoding="async" onerror="if (this.dataset.full) { this.src = this.dataset.full; delete this.dataset.full; } else this.replaceWith(this.alt)"></span>Baked with love <span class="slice" aria-hidden="true"></span> · <time id="recipeDate"></time></footer>
 </article>
 
 <!-- ============ SHARE DIALOG ============ -->
@@ -1103,7 +1103,12 @@
     for (const a of root.querySelectorAll("a[href]")) if (/^https?:\/\/\S+$/i.test(a.textContent.trim())) { a.textContent = siteName(a.href); a.classList.add("src-link"); }
   }
   const looksLikeHTML = (s) => /<\/?(div|p|br|ul|ol|li|b|i|h\d|span|table)\b/i.test(s);
-  const plainText = (html) => { const d = document.createElement("div"); d.innerHTML = html.replace(/<(br|\/div|\/p|\/li|\/h\d)>/gi, "$&\n"); return d.textContent; };
+  // Notes are parsed off the page (for search text, the checklist, the weights…) in a document that has no window,
+  // so the pictures inside them are never fetched. A plain document.createElement("div") would start downloading
+  // every note's full-size photo at startup, even though none of them is shown.
+  const INERT = document.implementation.createHTMLDocument("");
+  const inertDiv = () => INERT.createElement("div");
+  const plainText = (html) => { const d = inertDiv(); d.innerHTML = html.replace(/<(br|\/div|\/p|\/li|\/h\d)>/gi, "$&\n"); return d.textContent; };
 
   /* A title like "Chocolate Banana - 8 Inch Round" or "Mousse Cake (8-inch, 7 Layers)" carries the pan size in it.
      Split that off: the page shows the plain name, and the size parts become pills under the cake. */
@@ -1206,7 +1211,7 @@
     if (r.photo && !shots.includes(r.photo)) shots.unshift(r.photo); // the note's photo leads: keep it in the strip to come back to
     const posts = r.insta.filter((p) => p.url);
     return `<h2>${IG_ICO}From my Instagram</h2><ul class="insta-shots">${shots.map((src, i) =>
-      `<li><button type="button" data-shot="${esc(src)}" aria-label="Show photo ${i + 1} of ${shots.length}"${src === r.photo ? ' aria-pressed="true"' : ""}><img src="${esc(src)}" alt="" decoding="async"></button></li>`).join("")}</ul>`
+      `<li><button type="button" data-shot="${esc(src)}" aria-label="Show photo ${i + 1} of ${shots.length}"${src === r.photo ? ' aria-pressed="true"' : ""}><img ${thumbAttrs(src)} alt="" decoding="async"></button></li>`).join("")}</ul>`
       + (posts.length ? `<p class="insta-links">${posts.map((p, i) => `<a href="${esc(p.url)}" target="_blank" rel="noopener">${posts.length > 1 ? `See post ${i + 1} on Instagram` : "See the post on Instagram"}${GO_ICO}</a>`).join("")}</p>` : "");
   };
 
@@ -1218,7 +1223,7 @@
     const when = /^\d{4}-\d{2}-\d{2}$/.test(v.date) ? new Date(v.date + "T12:00:00").toLocaleDateString("en-US", { month: "long", day: "numeric", year: "numeric" }) : "";
     const meta = [v.by && `by ${v.by}`, when].filter(Boolean).join(" · ");
     return `<h2>${PLAY_ICO}Watch the video</h2><a class="video-card" href="${esc(v.url)}" target="_blank" rel="noopener">`
-      + (v.poster ? `<span class="video-thumb"><img src="${esc(v.poster)}" alt="" decoding="async" onerror="this.parentNode.remove()"><i aria-hidden="true">▶</i></span>` : "")
+      + (v.poster ? `<span class="video-thumb"><img ${thumbAttrs(v.poster)} alt="" decoding="async" onerror="if (this.dataset.full) { this.src = this.dataset.full; delete this.dataset.full; } else this.parentNode.remove()"><i aria-hidden="true">▶</i></span>` : "")
       + `<span><b>Watch it being made on ${esc(site)}</b>${meta ? `<small data-url="${esc(v.url)}">${esc(meta)}</small>` : ""}</span>${GO_ICO}</a>`;
   };
 
@@ -1229,13 +1234,21 @@
   /* The cake art: the recipe's photo when it has one, else the drawn cake (also used if the photo fails to load).
      Never lazy-loaded: online, a lazy photo only starts downloading as it scrolls into view and then pops in.
      Fetched up front, every photo is already there when you reach it, as when the page is opened from disk. */
-  function artHTML(r) {
+  // Small pictures (cards, the featured cake, the photo strip) use the ~640 px WebP copies made by scripts/make_thumbs.py
+  // (images/thumbs/…) instead of the 1200–1440 px originals: about a fifth of the bytes to fetch and decode.
+  // A picture without a thumb falls back to the full photo (data-full), so a missing thumb never shows as broken.
+  const THUMB_RE = /^images\/(recipes|instagram|videos)\/([^/?#]+)\.(?:jpe?g|png|webp)$/i;
+  const thumbOf = (src) => { const m = THUMB_RE.exec(src || ""); return m ? `images/thumbs/${m[1]}/${m[2]}.webp` : src; };
+  const thumbAttrs = (src) => { const t = thumbOf(src); return t !== src ? `src="${esc(t)}" data-full="${esc(src)}"` : `src="${esc(src)}"`; };
+  function artHTML(r, small) {
     const back = r.notePhoto && r.notePhoto !== r.photo ? ` data-fallback="${esc(r.notePhoto)}"` : "";
-    return r.photo ? `<img class="photo" src="${esc(r.photo)}" alt="${esc(r.title)}" data-title="${esc(r.title)}"${back} decoding="async">` : cakeSVG(r.title);
+    return r.photo ? `<img class="photo" ${small ? thumbAttrs(r.photo) : `src="${esc(r.photo)}"`} alt="${esc(r.title)}" data-title="${esc(r.title)}"${back} decoding="async">` : cakeSVG(r.title);
   }
   document.addEventListener("error", (e) => {
     const img = e.target;
     if (img.tagName !== "IMG") return;
+    const own = img.classList.contains("photo") || img.closest(".insta-shots"); // other pictures handle their own errors (onerror)
+    if (own && img.dataset.full) { img.src = img.dataset.full; delete img.dataset.full; return; } // no thumb: use the full photo
     if (img.classList.contains("photo")) {
       // an Instagram photo that won't load gives way to the note's own photo, then to the drawn cake
       if (img.dataset.fallback) { img.src = img.dataset.fallback; delete img.dataset.fallback; } else img.outerHTML = cakeSVG(img.dataset.title || "");
@@ -1519,7 +1532,7 @@
     const show = () => {
       const r = RECIPES[i % n], f = $("#feature");
       f.href = href(r);
-      f.innerHTML = `<div class="feature-fade${first ? "" : " swap"}"><div class="art" data-id="${esc(r.id)}">${artHTML(r)}</div><h3>${nameHTML(r)}</h3><small>${esc(firstSentence(r.teaser))}</small>${bottomPillsHTML(r, false)}</div>`;
+      f.innerHTML = `<div class="feature-fade${first ? "" : " swap"}"><div class="art" data-id="${esc(r.id)}">${artHTML(r, true)}</div><h3>${nameHTML(r)}</h3><small>${esc(firstSentence(r.teaser))}</small>${bottomPillsHTML(r, false)}</div>`;
       i++; first = false;
     };
     show();
@@ -1530,21 +1543,40 @@
     }
   }
 
-  function renderGrid(moving) {
-    const q = $("#q").value.trim().toLowerCase();
-    const sort = $("#sort").value;
-    let list = RECIPES.filter((r) => !q || q.split(/\s+/).every((w) => r.search.includes(w)));
-    list.sort(sort === "new" ? (a, b) => String(b.modified || "").localeCompare(String(a.modified || "")) : (a, b) => a.name.localeCompare(b.name));
-    $("#count").textContent = q ? `${list.length} of ${RECIPES.length}` : `${RECIPES.length}`;
-    $("#grid").innerHTML = list.length ? list.map((r, k) => `
-      <a class="card tilt" href="${href(r)}" data-i="${RECIPES.indexOf(r)}">
-        <div class="art" data-id="${esc(r.id)}">${moving ? artHTML(r).replace('decoding="async"', 'decoding="sync"') : artHTML(r)}</div>
+  // Each card is built once and kept: searching and sorting only show, hide and reorder them, so typing never
+  // rebuilds the grid or re-decodes its photos.
+  const cardEls = new Map();
+  function cardFor(r) {
+    let c = cardEls.get(r);
+    if (!c) {
+      const t = document.createElement("template");
+      t.innerHTML = `<a class="card tilt" href="${href(r)}" data-i="${RECIPES.indexOf(r)}">
+        <div class="art" data-id="${esc(r.id)}">${artHTML(r, true)}</div>
         <div class="card-body">
           <h3>${nameHTML(r)}</h3>
           <p>${esc(r.teaser)}</p>
           ${bottomPillsHTML(r)}
         </div>
-      </a>`).join("") : `<div class="empty" style="grid-column:1/-1"><i class="sec-ic" aria-hidden="true">${iconSVG("whisk")}</i>No recipes match “${esc(q)}”.</div>`;
+      </a>`;
+      c = t.content.firstElementChild; cardEls.set(r, c);
+    }
+    return c;
+  }
+  function renderGrid() {
+    const q = $("#q").value.trim().toLowerCase();
+    const sort = $("#sort").value;
+    const order = [...RECIPES].sort(sort === "new" ? (a, b) => String(b.modified || "").localeCompare(String(a.modified || "")) : (a, b) => a.name.localeCompare(b.name));
+    const hit = (r) => !q || q.split(/\s+/).every((w) => r.search.includes(w));
+    const n = order.filter(hit).length;
+    $("#count").textContent = q ? `${n} of ${RECIPES.length}` : `${RECIPES.length}`;
+    const grid = $("#grid"), cards = order.map(cardFor);
+    // move cards only when the sort changed (keeps keyboard order = what you see); a search just hides some
+    if (cards.some((c, k) => grid.children[k] !== c)) grid.replaceChildren(...cards);
+    order.forEach((r, k) => { cards[k].hidden = !hit(r); });
+    let empty = grid.querySelector(":scope > .empty");
+    if (n) { empty?.remove(); return; }
+    if (!empty) { empty = document.createElement("div"); empty.className = "empty"; empty.style.gridColumn = "1/-1"; grid.append(empty); }
+    empty.innerHTML = `<i class="sec-ic" aria-hidden="true">${iconSVG("whisk")}</i>No recipes match “${esc(q)}”.`;
   }
 
   /* ---------- Bold the amounts to be mixed ----------
@@ -1678,7 +1710,7 @@
   // The lines to weigh: the checklist's ingredient lines (so amounts repeated in the steps, in a pasted-twice list or in
   // an earlier draft of the note aren't counted again). Notes without a usable ingredient list fall back to the steps.
   function recipeLines(r) {
-    const src = document.createElement("div");
+    const src = inertDiv();
     if (r.isHTML) src.innerHTML = sanitize(r.body); else src.innerHTML = r.body.split("\n").map((l) => `<div>${esc(l)}</div>`).join("");
     const s = structure(r, src), strip = (h) => normT(h.replace(/<[^>]+>/g, " ").replace(/&nbsp;/g, " ").replace(/&amp;/g, "&"));
     const linesOf = (groups) => groups.flatMap((g) => g.items.flatMap((l) => [l.text, ...(l.subs || []).map(strip)]));
@@ -2108,7 +2140,7 @@
     // The % spots are for the stacked (phone/tablet) layout; placeFloaters() re-anchors them on desktop.
     const F = [["wheat", 70, 17, 42, 4, 8, 23], ["sparkle", 86, 30, 34, 3, 0, 19], ["cake", 66, 41, 54, 7, -4, 29], ["whisk", 80, 50, 46, 6, 10, 26]];
     $("#floaters").innerHTML = F.map(([n, x, y, s, d, r, t], k) =>
-      `<span data-n="${n}" style="--x:${x}%;--y:${y}%;--s:${s}px;--d:${d};--r:${r}deg;--dx:${(t / 2.3).toFixed(1)}s;--dy:${(t / 3.1).toFixed(1)}s;--dr:${(t / 1.7).toFixed(1)}s;--delay:${-k * 5.3}s">${iconSVG(n, "", true)}</span>`).join("") +
+      `<span data-n="${n}" style="--x:${x}%;--y:${y}%;--s:${s}px;--d:${d};--r:${r}deg;--dx:${(t / 2.3).toFixed(1)}s;--dy:${(t / 3.1).toFixed(1)}s;--dr:${(t / 1.7).toFixed(1)}s;--delay:${-k * 5.3}s"><i>${iconSVG(n, "", true)}</i></span>`).join("") +
       // soft inner shading (darker toward the lower-right edges) instead of a cast drop shadow
       `<svg width="0" height="0" style="position:absolute"><filter id="floater-shade" x="-10%" y="-10%" width="120%" height="120%">` +
       `<feGaussianBlur in="SourceAlpha" stdDeviation="1.4"/><feOffset dx="-1.6" dy="-2"/>` +
@@ -2147,7 +2179,7 @@
     hop:     { o: "50% 100%", d: 800, k: ["translateY(0) scale(1, 1)", "translateY(0) scale(1.12, .88)", "translateY(-14px) scale(.92, 1.1)", "translateY(0) scale(1.08, .92)", "translateY(0) scale(1, 1)"] },
   };
   function trick(span) {
-    const svg = span?.firstElementChild; if (!svg || !span.offsetWidth || svg.getAnimations().some((a) => a.id === "trick")) return;
+    const svg = span?.querySelector("svg"); if (!svg || !span.offsetWidth || svg.getAnimations().some((a) => a.id === "trick")) return;
     const t = TRICKS[span.dataset.n] || TRICKS.hop;
     svg.style.transformOrigin = t.o;
     svg.animate(t.k.map((transform) => ({ transform })), { duration: t.d, easing: "ease-in-out" }).id = "trick";
@@ -2359,9 +2391,11 @@
       draw(performance.now());
     };
     const f = (n) => n.toFixed(2); // fine steps: at this pace a tenth of a pixel would show as a shimmer
+    let busy = false; // a droplet is falling (or a drip springing back): draw every frame; otherwise the creep is slow enough for ~15 fps
     function draw(now) {
       const t = now - t0;
       let d = `M0,${Y}`, hi = "", dots = "", px = 0;
+      busy = false;
       drips.forEach((p, i) => {
         const g = 1; // the drips are already hanging on first show; they don't run out from the edge
         // the drip cycle: ext is the extra length, swell fattens the bead (and thins the neck) while the droplet gathers
@@ -2371,6 +2405,7 @@
           const T = p.per * 1000, u = (cyc % T) / T, UD = .78, rd = Math.min(p.r, (p.len + p.st) * .3) * .62;
           if (u < UD) { const k = u / UD; swell = k * k * k * (k * (6 * k - 15) + 10); ext = p.st * swell; } // a slow creep that starts and ends gently
           else {
+            busy = true;
             const td = (u - UD) * T / 1000, fall = 9 * td + 52 * td * td, y0 = Y + p.len + p.st - rd;
             const k = Math.min(1, fall / Math.max(22, Math.min(60, H - 6 - y0))); // gone before it leaves the strip
             const e = Math.exp(-td / .9); // what is left of the drip eases back, heavily damped: no rebound
@@ -2405,7 +2440,14 @@
       band.setAttribute("d", `M10,4.5 L${Math.max(10, W - 10)},4.5`);
       streak.setAttribute("d", hi || "M0,0"); dot.setAttribute("d", dots || "M0,0");
     }
-    const tick = (now) => { raf = 0; draw(now); if (seen && !document.hidden && !document.body.classList.contains("viewing")) raf = requestAnimationFrame(tick); };
+    // While the drips only creep (well under a pixel a second), redrawing the whole strip 60 times a second is wasted
+    // painting, so between droplets it is redrawn about 15 times a second; while a droplet falls, every frame.
+    const tick = (now) => {
+      raf = 0; draw(now);
+      if (!seen || document.hidden || document.body.classList.contains("viewing")) return;
+      if (busy) raf = requestAnimationFrame(tick);
+      else { raf = -1; setTimeout(() => { raf = requestAnimationFrame(tick); }, 66); }
+    };
     const run = () => { if (!calm && !raf) raf = requestAnimationFrame(tick); };
     layout(); run();
     if ("ResizeObserver" in window) new ResizeObserver(layout).observe(host);
@@ -2465,16 +2507,24 @@
     }
     if (boxes.length && done === boxes.length && !focusDialog.open) setTimeout(sprinkleShower, 250); // Focus mode stays still
   }
-  // searching and sorting: cards glide to their new places (view transitions), instead of the grid blinking
-  let gridMoves = 0;
+  // searching and sorting: cards glide to their new places (FLIP: measure, re-sort, then slide each card from
+  // where it was with the `translate` property). Only transforms and opacity animate, so the glide runs on the
+  // compositor and typing stays instant; it used to be a full-page view transition, which froze the page for
+  // up to ~200 ms per keystroke while it snapshotted every card.
   function regrid() {
-    if (!document.startViewTransition || calm || !window.CSS?.supports?.("view-transition-class", "card")) { renderGrid(); return; }
-    const name = (on) => $("#grid").querySelectorAll(".card").forEach((c) => { c.style.viewTransitionName = on ? `card-${c.dataset.i}` : ""; c.style.viewTransitionClass = on ? "card" : ""; });
-    const mine = ++gridMoves, was = $("#count").textContent;
-    name(true);
-    const vt = document.startViewTransition(() => { renderGrid(true); name(true); });
-    vt.ready.catch(() => {}); // typing fast skips the previous glide, which is fine
-    vt.finished.finally(() => { if (mine === gridMoves) name(false); });
+    if (calm) { renderGrid(); return; }
+    const grid = $("#grid"), live = () => [...grid.querySelectorAll(":scope > .card:not([hidden])")];
+    const was = $("#count").textContent, before = new Map(live().map((c) => [c, c.getBoundingClientRect()]));
+    grid.querySelectorAll(":scope > .card").forEach((c) => c.getAnimations().forEach((a) => { if (a.id === "glide") a.cancel(); }));
+    renderGrid();
+    const vh = innerHeight;
+    live().forEach((c) => {
+      const b = c.getBoundingClientRect(), a = before.get(c);
+      if (b.bottom < -200 || b.top > vh + 200) return; // off screen: nothing to see
+      const anim = a ? (a.left !== b.left || a.top !== b.top) && c.animate([{ translate: `${a.left - b.left}px ${a.top - b.top}px` }, { translate: "0 0" }], { duration: 550, easing: "cubic-bezier(.3, 1.25, .4, 1)" })
+        : c.animate([{ opacity: 0, scale: .8 }, { opacity: 1, scale: 1 }], { duration: 450, easing: "cubic-bezier(.3, 1.4, .5, 1)" });
+      if (anim) anim.id = "glide";
+    });
     if ($("#count").textContent !== was) $("#count").animate([{ scale: 1 }, { scale: 1.35 }, { scale: 1 }], { duration: 380, easing: "ease-out" });
   }
   // reading progress on a recipe
@@ -2534,7 +2584,7 @@
       for (const ch of [...node.childNodes]) {
         if (ch.nodeType === 3 || (ch.nodeType === 1 && !/^(DIV|P|BLOCKQUOTE|PRE|UL|OL|TABLE|H[1-6]|HR|IMG|BR)$/.test(ch.tagName) && !ch.querySelector("div, p, ul, ol, table, h1, h2, h3, h4, h5, h6"))) {
           if (ch.nodeType === 3 && !ch.textContent.trim() && !inline) continue;
-          (inline ||= document.createElement("div")).append(ch.cloneNode(true)); continue;
+          (inline ||= node.ownerDocument.createElement("div")).append(ch.cloneNode(true)); continue; // same (inert) document: no image loads
         }
         if (ch.nodeType !== 1) continue;
         if (ch.tagName === "BR") { flush(); continue; }
@@ -2724,7 +2774,7 @@
      checklist (so it's saved like any other tick) and slides straight on to the next unticked step. */
   const focusDialog = $("#focusDialog");
   let fxSteps = [], fxIdx = 0, wakeLock = null;
-  const fxStrip = (html) => { const d = document.createElement("div"); d.innerHTML = html; d.querySelectorAll("ul").forEach((u) => u.remove()); return d.textContent.trim(); };
+  const fxStrip = (html) => { const d = inertDiv(); d.innerHTML = html; d.querySelectorAll("ul").forEach((u) => u.remove()); return d.textContent.trim(); };
   function collectSteps() {
     return [...$("#rChecklist").querySelectorAll("input[data-k]")].map((cb) => {
       const item = cb.closest(".ck-item"), stage = cb.closest(".ck-stage"), group = stage && stage.querySelector(":scope > .ck-group");
@@ -2881,11 +2931,15 @@
     const body = $("#rBody");
     body.classList.toggle("plain", !r.isHTML);
     // Section icons first, so quantities bolded afterwards ("3 eggs") aren't mistaken for headings.
-    if (r.isHTML) { body.innerHTML = sanitize(r.body); decorateSections(body); } else body.innerHTML = decoratePlain(r.body);
-    // The photo is already shown at the top, so don't repeat it inside the note.
-    if (r.notePhoto) { const dup = [...body.querySelectorAll("img")].find((im) => im.getAttribute("src") === r.notePhoto); if (dup) { const box = dup.parentElement; dup.remove(); if (box !== body && !box.textContent.trim() && !box.querySelector("img")) box.remove(); } }
+    if (r.isHTML) {
+      // Built off the page first, so the note's photo (already shown at the top, so not repeated inside the note)
+      // is dropped before it is ever downloaded.
+      const note = inertDiv(); note.innerHTML = sanitize(r.body);
+      if (r.notePhoto) { const dup = [...note.querySelectorAll("img")].find((im) => im.getAttribute("src") === r.notePhoto); if (dup) { const box = dup.parentElement; dup.remove(); if (box !== note && !box.textContent.trim() && !box.querySelector("img")) box.remove(); } }
+      body.replaceChildren(...note.childNodes); decorateSections(body);
+    } else body.innerHTML = decoratePlain(r.body);
     // The standard checklist view is read from the note before the as-written copy is decorated.
-    const src = document.createElement("div");
+    const src = inertDiv();
     if (r.isHTML) { src.innerHTML = sanitize(r.body); if (r.notePhoto) [...src.querySelectorAll("img")].filter((im) => im.getAttribute("src") === r.notePhoto).forEach((im) => im.remove()); }
     else src.innerHTML = r.body.split("\n").map((l) => `<div>${esc(l)}</div>`).join("");
     renderChecklist(r, src);
@@ -2988,26 +3042,11 @@
   setDate($("#indexDate"), new Date().toISOString());
   $("#q").addEventListener("input", regrid);
   $("#sort").addEventListener("change", regrid);
-  /* Card art morphs into the recipe art (and back) where the browser supports view transitions. */
-  let clickedArt = null;
-  document.querySelector(".index-view").addEventListener("click", (e) => { clickedArt = e.target.closest("a")?.querySelector(".art[data-id]") || null; });
-  const artFor = (id) => (clickedArt && clickedArt.dataset.id === id && clickedArt.isConnected ? clickedArt : null) ||
-    [...document.querySelectorAll(".grid .art[data-id]")].find((a) => a.dataset.id === id);
-  let lastId = null;
-  window.addEventListener("hashchange", () => {
-    const m = location.hash.match(/^#\/recipe\/(.+)$/), id = m ? decodeURIComponent(m[1]) : null;
-    const going = id && !document.body.classList.contains("viewing"), back = !id && lastId;
-    if (!document.startViewTransition || calm || !(going || back)) { route(); lastId = id; return; }
-    const src = artFor(going ? id : lastId), dst = $("#rArt");
-    const a = going ? src : dst, b = going ? dst : src;
-    if (a) a.style.viewTransitionName = "cake-art";
-    const vt = document.startViewTransition(() => { if (a) a.style.viewTransitionName = ""; route(); if (b) b.style.viewTransitionName = "cake-art"; });
-    vt.finished.finally(() => { if (b) b.style.viewTransitionName = ""; });
-    lastId = id;
-  });
+  // Opening a recipe and going back are instant: they used to be full-page view transitions (the card's photo
+  // morphing into the recipe's), which froze the page for 100–350 ms while the browser snapshotted it.
+  window.addEventListener("hashchange", route);
   letterTitle(); renderDrip(); renderFloaters(); bindHush(); bindPortraitBurst(); bindTilt(document.querySelector(".index-view"));
   renderBanner(); renderGrid(); route();
-  lastId = (location.hash.match(/^#\/recipe\/(.+)$/) || [])[1] ? decodeURIComponent(location.hash.slice(9)) : null;
 })();
 </script>
 </body>

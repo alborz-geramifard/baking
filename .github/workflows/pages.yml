@@ -40,6 +40,16 @@ jobs:
         with:
           node-version: 22
 
+      # Small WebP copies of the photos for the cards (images/thumbs/). They are committed, so this only
+      # fills in thumbs for pictures pushed without one; the page falls back to the full photo anyway.
+      - uses: actions/setup-python@v5
+        with:
+          python-version: "3.12"
+      - name: Make photo thumbnails
+        run: |
+          python -m pip install --quiet pillow
+          python scripts/make_thumbs.py
+
       # Publish only the site itself, not the import script or repo files.
       - name: Collect site files
         env:
