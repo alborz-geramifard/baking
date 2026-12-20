@@ -616,7 +616,7 @@
   .glance:empty { display: none; }
   .glance + .recipe-card { margin-top: 0; }
   .glance h2 { font-family: var(--sans); font-size: 12px; letter-spacing: .22em; text-transform: uppercase; color: var(--accent); font-weight: 600; margin: 0 0 14px; }
-  .tiles { display: grid; grid-template-columns: repeat(4, 1fr); gap: 12px; }
+  .tiles { display: grid; grid-template-columns: repeat(var(--cols, 4), auto); justify-content: space-between; gap: 12px; }
   .tile { display: flex; align-items: center; gap: 12px; min-width: 0; }
   .tile .viz { flex: none; width: 52px; height: 52px; }
   .tile .viz svg { width: 100%; height: 100%; display: block; overflow: visible; }
@@ -624,13 +624,17 @@
   .tile span { font-size: 12.5px; color: var(--ink-soft); }
   .tile .track { stroke: color-mix(in srgb, var(--accent) 16%, transparent); }
   .tile .fill { stroke: var(--accent); }
-  .tile.time { grid-column: span 2; }
   .time-parts { list-style: none; margin: 6px 0 0; padding: 0; display: flex; flex-wrap: wrap; gap: 2px 14px; font-size: 12.5px; color: var(--ink-soft); }
   .time-parts li { display: flex; align-items: center; gap: 5px; white-space: nowrap; }
   .time-parts li::before { content: ""; width: 9px; height: 9px; border-radius: 50%; background: var(--c); flex: none; }
   .tile .time-parts b { display: inline; font-size: 12.5px; font-weight: 600; color: var(--ink); }
   .tile .needle { transform-origin: 26px 30px; }
+  .tiles .time-parts { flex-direction: column; }
+  .tiles > .tile { min-width: auto; }
+  .tiles .time-parts li { white-space: normal; align-items: baseline; }
+  .tiles .time-parts li::before { transform: translateY(1px); }
   .kcal-parts { list-style: none; margin: 4px 0 0; padding: 0; font-size: 12.5px; color: var(--ink-soft); }
+  .kcal-parts li { max-width: 10em; line-height: 1.35; }
 
   .comp { margin-top: 20px; padding-top: 18px; border-top: 1px dashed var(--line); }
   .comp-head { display: flex; justify-content: space-between; align-items: baseline; gap: 10px; margin-bottom: 10px; flex-wrap: wrap; }
@@ -681,6 +685,7 @@
   }
   @media (max-width: 860px) {
     .tiles { grid-template-columns: repeat(2, 1fr); row-gap: 16px; }
+    .tile.time { grid-column: span 2; }
     .floaters span { --s: 40px !important; }
   }
   @media (max-width: 560px) {
@@ -2012,10 +2017,12 @@
       const extra = (G.kcalOptional || []).map(([what, k]) => `<li>+${n(k)} with ${esc(what)}</li>`).join("");
       tiles.push(`<div class="viz"><svg viewBox="0 0 52 52" aria-hidden="true"><path d="M26 6c3 9 13 14 13 26a13 13 0 0 1-26 0c0-7 4-11 7-15 1 4 3 6 5 7-1-7 0-13 1-18z" fill="var(--accent)" opacity=".85"/>
         <path d="M26 46a6.5 6.5 0 0 1-6.5-6.5c0-4 3-6 4.5-9 1.5 3 2 4 4 5 .5-2 .5-3 .5-4 2 2 4 4.5 4 8a6.5 6.5 0 0 1-6.5 6.5z" fill="var(--c3)"/></svg></div>
-        <div><b>${n(G.kcal)} kcal</b><span>whole recipe</span>${extra ? `<ul class="kcal-parts">${extra}</ul>` : ""}</div>`);
+        <div><b>${n(G.kcal)}</b><span>kcal total</span>${extra ? `<ul class="kcal-parts">${extra}</ul>` : ""}</div>`);
     }
     if (!tiles.length) { $("#glance").innerHTML = ""; return; }
-    let html = `<h2>At a glance</h2><div class="tiles">${tiles.map((x, i) => `<div class="tile${x.includes("time-parts") ? " time" : ""}" style="--i:${i}">${x}</div>`).join("")}</div>`;
+    // one row on wide screens: a column per tile (two columns on narrow screens, where the time tile gets a row)
+    const cols = tiles.length;
+    let html = `<h2>At a glance</h2><div class="tiles" style="--cols:${cols}">${tiles.map((x, i) => `<div class="tile${x.includes("time-parts") ? " time" : ""}" style="--i:${i}">${x}</div>`).join("")}</div>`;
     // each bar wears its ingredient's own colour; first matching name wins, so specific names come before general ones
     const INGREDIENT_COLOURS = [
       [/dark choc|choc\w* dark/, "#3b2418"], [/nutella/, "#5a3524"], [/oreo/, "#2b2522"], [/choc|cocoa/, "#5b3522"],
