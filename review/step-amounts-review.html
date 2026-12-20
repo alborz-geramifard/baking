@@ -21,6 +21,7 @@
   a.open { font-size:.9rem; font-weight:600; text-decoration:none; border:1px solid var(--accent); border-radius:999px; padding:2px 12px; white-space:nowrap; }
   ul { margin:0; padding-left:20px; }
   li { margin:4px 0; }
+  del { color:var(--muted); }
   ins { text-decoration:none; background:var(--new-bg); color:var(--new); font-weight:600; border-radius:4px; padding:0 3px; }
   .ask { border-color:var(--ask); background:var(--ask-bg); }
   .ask .q { color:var(--ask); font-weight:700; }
@@ -33,25 +34,6 @@
 <main>
   <h1>Ingredient amounts in recipe steps</h1>
   <p class="lede">All 21 recipes were checked. Steps that left out an amount now give it, taken from the recipe's ingredient list. New text is <ins>highlighted</ins>. Click <b>Open recipe</b> to see the full page.</p>
-
-  <h2>Still need your answer</h2>
-  <div class="card ask">
-    <h3>Flour Mousse Cake <a class="open" href="../index.html#/recipe/flour-mousse-cake">Open recipe →</a></h3>
-    <p class="q">How many grams of ground walnut go into the step in bold?</p>
-    <p class="note">The note's ingredient list has no walnuts. Here is the Cake Assembly section as it is now:</p>
-    <ol class="steps">
-      <li>Place the 1st layer, put it upside down, peal the parchment paper</li>
-      <li>Whisk Coconut mousse until it reaches stiff peaks</li>
-      <li>Use offset spatial to spread on the layer</li>
-      <li>Place the 2nd layer and brush with 1/3 of coffee mix to the top layer</li>
-      <li>Whisk the Coffee mousse and apply on top</li>
-      <li>Place the 3rd layer and brush with 1/2 of remaining coffee mix (1/3 of total) to the top</li>
-      <li>Whisk the Dark Chocolate/ Hazelnut mousse</li>
-      <li class="hit">Add grounded walnut to the mix  ← amount?</li>
-      <li>Apply to top</li>
-      <li>Place the 4th layer and brush with remaining coffee mix (1/3 of total) to the top</li>
-    </ol>
-  </div>
 
   <h2>Changed</h2>
   <div class="card">
@@ -95,7 +77,11 @@
   </div>
   <div class="card">
     <h3>Flour Mousse Cake <a class="open" href="../index.html#/recipe/flour-mousse-cake">Open recipe →</a></h3>
-    <ul><li>Mix (machine) egg whites <ins>(10)</ins>, medium speed 3 minutes</li></ul>
+    <ul>
+      <li>Mix (machine) egg whites <ins>(10)</ins>, medium speed 3 minutes</li>
+      <li>Mousse heading: <del>Dark/Walnut Mousse</del> → <ins>Dark Chocolate Mousse</ins> (2 days in advance)</li>
+      <li>Step removed from Cake Assembly: <del>Add grounded walnut to the mix</del></li>
+    </ul>
   </div>
 
   <p class="note">Left as they are on purpose: optional add-ins with no amount (crushed nuts and Nutella in Chocolate Mousse Cake with Raspberry, saffron and orange zest in Banana bread). The other 13 recipes already gave every amount in their steps.</p>

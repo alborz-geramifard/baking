@@ -65,7 +65,8 @@ def renamed(title):
 
 # Every step names how much of each ingredient it uses, so nobody has to look back at the list mid-bake.
 # Notes whose steps left an amount out get it filled in here, keyed by published title (matched like
-# DEFAULT_EXCLUDE): each pair is (text in the imported note, text to show), applied after standardize_units.
+# DEFAULT_EXCLUDE): each pair is (text in the imported note, text to show; "" drops it), applied after
+# standardize_units.
 # A pair whose text isn't in the note (e.g. the note was fixed in Apple Notes) is skipped.
 _G = '<span style="font-size: 20px">'
 
@@ -109,6 +110,9 @@ STEP_AMOUNTS = {
     ],
     "Flour Mousse Cake": [
         (">Mix (machine) egg whites, medium speed", ">Mix (machine) egg whites (10), medium speed"),
+        # No walnuts in this cake: the mousse is plain dark chocolate, so its walnut step goes.
+        (">Dark/Walnut Mousse (2 days in advance):<", ">Dark Chocolate Mousse (2 days in advance):<"),
+        ('<li><span style="font-size: 16px">Add grounded walnut to the mix </span></li>\n', ""),
     ],
 }
 
@@ -118,7 +122,7 @@ def add_step_amounts(title, body):
     for name, fixes in STEP_AMOUNTS.items():
         if title_key(name) == title_key(title):
             for old, new in fixes:
-                if new not in body:
+                if old in body and not (new and new in body):  # an empty "new" drops the text
                     body = body.replace(old, new, 1)
     return body
 
