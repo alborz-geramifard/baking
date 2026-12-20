@@ -104,6 +104,9 @@ STEP_AMOUNTS = {
         ("Add coffee mixture + vanilla and mix", "Add coffee mixture + 5 g (1 tsp) vanilla and mix"),
         ("Sift together 130 g cake flour + baking powder", "Sift together 130 g cake flour + 20 g cornstarch + baking powder"),
     ],
+    "Chocolate Coconut - 8 Inch Round": [
+        (">Put walnut on top<", ">Put 4 walnut halves on top<"),
+    ],
     "Flour Mousse Cake": [
         (">Mix (machine) egg whites, medium speed", ">Mix (machine) egg whites (10), medium speed"),
     ],
