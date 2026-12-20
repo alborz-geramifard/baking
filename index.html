@@ -2575,7 +2575,7 @@
       for (const ch of [...node.childNodes]) {
         if (ch.nodeType === 3 || (ch.nodeType === 1 && !/^(DIV|P|BLOCKQUOTE|PRE|UL|OL|TABLE|H[1-6]|HR|IMG|BR)$/.test(ch.tagName) && !ch.querySelector("div, p, ul, ol, table, h1, h2, h3, h4, h5, h6"))) {
           if (ch.nodeType === 3 && !ch.textContent.trim() && !inline) continue;
-          (inline ||= node.ownerDocument.createElement("div")).append(ch.cloneNode(true)); // same (inert) document: no image loads continue;
+          (inline ||= node.ownerDocument.createElement("div")).append(ch.cloneNode(true)); continue; // same (inert) document: no image loads
         }
         if (ch.nodeType !== 1) continue;
         if (ch.tagName === "BR") { flush(); continue; }
