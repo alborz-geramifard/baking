@@ -1765,9 +1765,11 @@
   const PILL_ICO = {
     size: '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M3 8h18v8H3z"/><path d="M7 8v3M11 8v4M15 8v3M19 8v4"/></svg>',
     layers: '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="m12 3 9 5-9 5-9-5 9-5Z"/><path d="m3 13 9 5 9-5"/></svg>',
+    kcal: '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M12 3c1.5 4.5 6 6.5 6 12a6 6 0 0 1-12 0c0-3.2 1.8-5 3.2-6.8.4 1.8 1.4 2.8 2.3 3.2-.4-3.2 0-6 .5-8.4Z"/></svg>',
     pieces: '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect x="3" y="3" width="7.5" height="7.5" rx="1.5"/><rect x="13.5" y="3" width="7.5" height="7.5" rx="1.5"/><rect x="3" y="13.5" width="7.5" height="7.5" rx="1.5"/><rect x="13.5" y="13.5" width="7.5" height="7.5" rx="1.5"/></svg>',
   };
-  // Pills on a cake: only its total time (in hours to the quarter hour, as "1 Hr" / "2¼ Hrs"), layers, ingredient count and size, in that order.
+  // Pills on a cake: only its total time (in hours to the quarter hour, as "1 Hr" / "2¼ Hrs"), layers, ingredient count,
+  // calories for the whole recipe (glance.kcal, optional parts in the tooltip) and size, in that order.
   // The oven temperature and the exact time stay in the "At a glance" panel on the recipe page.
   const isLayers = (s) => /layer/i.test(s);
   const fmtHours = (m) => fmtHrs(m, "Hr", "Hrs");
@@ -1791,12 +1793,19 @@
   };
   const sizePills = (r) => r.sizes.map((s, i) => isLayers(s) ? "" : `<li class="pill size"${r.sizeAssumed && i === 0 ? ' title="Not in the title: these cakes are made in an 8-inch round pan"' : ""}>${/^makes/i.test(s) ? PILL_ICO.pieces : PILL_ICO.size}${esc(s)}</li>`);
   const pillList = (items, cls = "") => { const out = items.filter(Boolean); return out.length ? `<ul class="pills${cls}">${out.join("")}</ul>` : ""; };
+  const kcalPill = (r) => {
+    const G = r.glance || {}, n = (k) => k.toLocaleString("en-US");
+    if (!(G.kcal > 0)) return "";
+    const extra = (G.kcalOptional || []).map(([what, k]) => `, +${n(k)} with ${what}`).join("");
+    return `<li class="pill kcal" title="${esc(`${n(G.kcal)} kcal for the whole recipe${extra}`)}">${PILL_ICO.kcal}${n(G.kcal)} kcal</li>`;
+  };
   function cakePills(r) {
     const a = analyze(r);
     return [
       a.time ? `<li class="pill" title="${esc(a.time.label)} from start to serving">${ICO.time}${esc(fmtHours(a.time.total))}</li>` : "",
       ...layerPills(r),
       a.count ? `<li class="pill">${ICO.list}${a.count} ingredients</li>` : "",
+      kcalPill(r),
       ...sizePills(r),
     ];
   }
