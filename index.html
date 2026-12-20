@@ -2772,6 +2772,7 @@
      GitHub Pages can't run a server, so comments live in this repo's GitHub Discussions and are shown
      with giscus (giscus.app). Each recipe gets its own thread, keyed by the recipe id, created on the
      first comment. The widget is reloaded whenever a different recipe opens. */
+  const SITE_URL = "https://alborz-geramifard.com/baking/"; // where the site is published (comments only load there)
   const GISCUS = { repo: "alborz-geramifard/baking", repoId: "R_kgDOVv1-QQ", category: "Announcements", categoryId: "DIC_kwDOVv1-Qc4DLPOQ" };
   let commentsFor = null;
   // Signing in to comment sends you to GitHub and back with ?giscus=<session>, but giscus returns to the
@@ -2797,6 +2798,15 @@
     const box = $("#giscus");
     box.replaceChildren();
     document.querySelectorAll("script[data-giscus]").forEach((x) => x.remove());
+    // giscus only lets its comment box load on the web address it is given, and only when nothing else wraps the page:
+    // opened from disk (file://) or shown inside another page (a preview pane), it shows "giscus.app refused to connect".
+    // There, say where the comments are instead of showing that broken box.
+    let framed = true; try { framed = window.self !== window.top; } catch {}
+    if (!/^https?:$/.test(location.protocol) || framed) {
+      const live = SITE_URL + "#/recipe/" + encodeURIComponent(r.id);
+      box.innerHTML = `<p class="comments-off">Comments show on the website itself: <a href="${esc(live)}" target="_blank" rel="noopener">open this recipe there</a>.</p>`;
+      return;
+    }
     // The discussion links back to this recipe, not just the front page.
     let back = document.querySelector('meta[name="giscus:backlink"]');
     if (!back) { back = document.createElement("meta"); back.name = "giscus:backlink"; document.head.append(back); }
