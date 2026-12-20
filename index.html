@@ -1103,7 +1103,12 @@
     for (const a of root.querySelectorAll("a[href]")) if (/^https?:\/\/\S+$/i.test(a.textContent.trim())) { a.textContent = siteName(a.href); a.classList.add("src-link"); }
   }
   const looksLikeHTML = (s) => /<\/?(div|p|br|ul|ol|li|b|i|h\d|span|table)\b/i.test(s);
-  const plainText = (html) => { const d = document.createElement("div"); d.innerHTML = html.replace(/<(br|\/div|\/p|\/li|\/h\d)>/gi, "$&\n"); return d.textContent; };
+  // Notes are parsed off the page (for search text, the checklist, the weights…) in a document that has no window,
+  // so the pictures inside them are never fetched. A plain document.createElement("div") would start downloading
+  // every note's full-size photo at startup, even though none of them is shown.
+  const INERT = document.implementation.createHTMLDocument("");
+  const inertDiv = () => INERT.createElement("div");
+  const plainText = (html) => { const d = inertDiv(); d.innerHTML = html.replace(/<(br|\/div|\/p|\/li|\/h\d)>/gi, "$&\n"); return d.textContent; };
 
   /* A title like "Chocolate Banana - 8 Inch Round" or "Mousse Cake (8-inch, 7 Layers)" carries the pan size in it.
      Split that off: the page shows the plain name, and the size parts become pills under the cake. */
@@ -1705,7 +1710,7 @@
   // The lines to weigh: the checklist's ingredient lines (so amounts repeated in the steps, in a pasted-twice list or in
   // an earlier draft of the note aren't counted again). Notes without a usable ingredient list fall back to the steps.
   function recipeLines(r) {
-    const src = document.createElement("div");
+    const src = inertDiv();
     if (r.isHTML) src.innerHTML = sanitize(r.body); else src.innerHTML = r.body.split("\n").map((l) => `<div>${esc(l)}</div>`).join("");
     const s = structure(r, src), strip = (h) => normT(h.replace(/<[^>]+>/g, " ").replace(/&nbsp;/g, " ").replace(/&amp;/g, "&"));
     const linesOf = (groups) => groups.flatMap((g) => g.items.flatMap((l) => [l.text, ...(l.subs || []).map(strip)]));
@@ -2570,7 +2575,7 @@
       for (const ch of [...node.childNodes]) {
         if (ch.nodeType === 3 || (ch.nodeType === 1 && !/^(DIV|P|BLOCKQUOTE|PRE|UL|OL|TABLE|H[1-6]|HR|IMG|BR)$/.test(ch.tagName) && !ch.querySelector("div, p, ul, ol, table, h1, h2, h3, h4, h5, h6"))) {
           if (ch.nodeType === 3 && !ch.textContent.trim() && !inline) continue;
-          (inline ||= document.createElement("div")).append(ch.cloneNode(true)); continue;
+          (inline ||= node.ownerDocument.createElement("div")).append(ch.cloneNode(true)); // same (inert) document: no image loads continue;
         }
         if (ch.nodeType !== 1) continue;
         if (ch.tagName === "BR") { flush(); continue; }
@@ -2760,7 +2765,7 @@
      checklist (so it's saved like any other tick) and slides straight on to the next unticked step. */
   const focusDialog = $("#focusDialog");
   let fxSteps = [], fxIdx = 0, wakeLock = null;
-  const fxStrip = (html) => { const d = document.createElement("div"); d.innerHTML = html; d.querySelectorAll("ul").forEach((u) => u.remove()); return d.textContent.trim(); };
+  const fxStrip = (html) => { const d = inertDiv(); d.innerHTML = html; d.querySelectorAll("ul").forEach((u) => u.remove()); return d.textContent.trim(); };
   function collectSteps() {
     return [...$("#rChecklist").querySelectorAll("input[data-k]")].map((cb) => {
       const item = cb.closest(".ck-item"), stage = cb.closest(".ck-stage"), group = stage && stage.querySelector(":scope > .ck-group");
@@ -2917,11 +2922,15 @@
     const body = $("#rBody");
     body.classList.toggle("plain", !r.isHTML);
     // Section icons first, so quantities bolded afterwards ("3 eggs") aren't mistaken for headings.
-    if (r.isHTML) { body.innerHTML = sanitize(r.body); decorateSections(body); } else body.innerHTML = decoratePlain(r.body);
-    // The photo is already shown at the top, so don't repeat it inside the note.
-    if (r.notePhoto) { const dup = [...body.querySelectorAll("img")].find((im) => im.getAttribute("src") === r.notePhoto); if (dup) { const box = dup.parentElement; dup.remove(); if (box !== body && !box.textContent.trim() && !box.querySelector("img")) box.remove(); } }
+    if (r.isHTML) {
+      // Built off the page first, so the note's photo (already shown at the top, so not repeated inside the note)
+      // is dropped before it is ever downloaded.
+      const note = inertDiv(); note.innerHTML = sanitize(r.body);
+      if (r.notePhoto) { const dup = [...note.querySelectorAll("img")].find((im) => im.getAttribute("src") === r.notePhoto); if (dup) { const box = dup.parentElement; dup.remove(); if (box !== note && !box.textContent.trim() && !box.querySelector("img")) box.remove(); } }
+      body.replaceChildren(...note.childNodes); decorateSections(body);
+    } else body.innerHTML = decoratePlain(r.body);
     // The standard checklist view is read from the note before the as-written copy is decorated.
-    const src = document.createElement("div");
+    const src = inertDiv();
     if (r.isHTML) { src.innerHTML = sanitize(r.body); if (r.notePhoto) [...src.querySelectorAll("img")].filter((im) => im.getAttribute("src") === r.notePhoto).forEach((im) => im.remove()); }
     else src.innerHTML = r.body.split("\n").map((l) => `<div>${esc(l)}</div>`).join("");
     renderChecklist(r, src);
