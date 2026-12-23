@@ -32,6 +32,8 @@ Use the **Share** button (top right of the book, or next to **Print** on a recip
 
 The site's address is **https://alborz-geramifard.com/baking/** (repo: github.com/alborz-geramifard/baking). It is published by the workflow in `.github/workflows/pages.yml`, which runs on every push to `main`.
 
+**Every merge into `main` goes live by itself.** The git hook `scripts/hooks/post-merge` pushes `main` to GitHub right after a merge, including when a card is approved on the board. If the push fails, a Mac notification says so and `.git/push-live.log` has the reason. Undoing a merge on this Mac doesn't take it off the live site: use `git revert -m 1 <merge>` and push. Git doesn't copy hooks with a clone, so install it once per clone: `cp scripts/hooks/post-merge .git/hooks/ && chmod +x .git/hooks/post-merge`.
+
 One-time setup:
 
 ```sh

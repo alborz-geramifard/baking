@@ -1,0 +1,21 @@
+#!/bin/sh
+# Every merge into main goes live: push main to GitHub, which deploys the site (.github/workflows/pages.yml).
+# Merges on any other branch are left alone. Never force-pushes. Runs in the background so a slow network
+# can't hold up the merge; the result is in .git/push-live.log, and a failure also shows a Mac notification.
+# Install (once per clone): cp scripts/hooks/post-merge .git/hooks/ && chmod +x .git/hooks/post-merge
+[ "$1" = 1 ] && exit 0   # a squash merge hasn't made a commit yet
+[ "$(git symbolic-ref --quiet --short HEAD)" = main ] || exit 0
+dir=$(git rev-parse --path-format=absolute --git-common-dir) || exit 0
+(
+  unset GIT_DIR GIT_WORK_TREE GIT_INDEX_FILE GIT_PREFIX
+  export GIT_TERMINAL_PROMPT=0
+  cd "$dir" || exit
+  echo "== $(date '+%Y-%m-%d %H:%M:%S') pushing main ($(git rev-parse --short refs/heads/main))"
+  if git push origin refs/heads/main:refs/heads/main; then
+    echo "pushed"
+  else
+    echo "FAILED: main is merged on this Mac but not live"
+    osascript -e 'display notification "main was merged but the push failed, so it is not live. See .git/push-live.log" with title "Baking site not updated"'
+  fi
+) </dev/null >>"$dir/push-live.log" 2>&1 &
+exit 0
