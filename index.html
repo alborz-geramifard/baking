@@ -858,6 +858,9 @@
   .fx .ck-bar i::after { animation: none; display: none; } /* Focus mode: sprinkles on a tick, but no constant shimmer on its progress bar */
   /* sprinkles (ticks and the all-done shower): tiny pills thrown by the script, never in the way of a click */
   .sprinkles { position: fixed; inset: 0; z-index: 90; pointer-events: none; overflow: hidden; }
+  /* Focus mode: the sprinkles fly behind everything, so they never cover the step you're about to read */
+  .focus-dialog .sprinkles { z-index: 0; }
+  .focus-dialog .fx { position: relative; z-index: 1; }
   .sprinkles i { position: absolute; left: 0; top: 0; width: 5px; height: 13px; border-radius: 3px; will-change: transform, opacity; }
 
   /* --- footer: the avatar bobs and waves back; the cake slice stays still --- */
@@ -2472,17 +2475,28 @@
     layer.append(s);
     s.animate(frames, opts).finished.then(() => s.remove(), () => s.remove());
   }
-  function sprinkleBurst(x, y, n = 12, power = 1) {
+  function sprinkleBurst(x, y, n = 12, power = 1, aim = -Math.PI / 2, spread = Math.PI * 1.5) {
     if (calm) return;
     const layer = sprinkleLayer();
     for (let i = 0; i < n; i++) {
-      const a = -Math.PI / 2 + (Math.random() - .5) * Math.PI * 1.5, d = (36 + Math.random() * 52) * power, r = Math.random() * 360, spin = (Math.random() - .5) * 540;
+      const a = aim + (Math.random() - .5) * spread, d = (36 + Math.random() * 52) * power, r = Math.random() * 360, spin = (Math.random() - .5) * 540;
       const ax = x + Math.cos(a) * d, ay = y + Math.sin(a) * d;
       sprinkle(layer, [
         { transform: `translate(${x}px, ${y}px) rotate(${r}deg) scale(.3)`, opacity: 1, easing: "cubic-bezier(.15, .8, .3, 1)" },
         { transform: `translate(${ax}px, ${ay}px) rotate(${r + spin * .6}deg) scale(1)`, opacity: 1, offset: .45, easing: "cubic-bezier(.5, 0, .9, .6)" },
         { transform: `translate(${ax + Math.cos(a) * 14}px, ${ay + 70 + Math.random() * 50}px) rotate(${r + spin}deg) scale(.8)`, opacity: 0 },
       ], { duration: 800 + Math.random() * 400 });
+    }
+  }
+  // thrown outwards from all round a box, starting just behind its edge
+  function sprinkleAround(b, n, power) {
+    for (let i = 0; i < n; i++) {
+      let t = Math.random() * 2 * (b.width + b.height), x, y, aim;
+      if (t < b.width) { x = b.left + t; y = b.top + 10; aim = -Math.PI / 2; }
+      else if ((t -= b.width) < b.width) { x = b.left + t; y = b.bottom - 10; aim = Math.PI / 2; }
+      else if ((t -= b.width) < b.height) { x = b.left + 10; y = b.top + t; aim = Math.PI; }
+      else { x = b.right - 10; y = b.top + t - b.height; aim = 0; }
+      sprinkleBurst(x, y, 1, power, aim, Math.PI * .7);
     }
   }
   function sprinkleShower() {
@@ -2498,14 +2512,17 @@
     }
   }
   // a tick: the box pops and throws sprinkles; finishing a stage throws more; finishing everything showers the page.
-  // In Focus mode the sprinkles fly from the step's card instead of the (hidden) checklist row.
+  // In Focus mode the sprinkles fly out from behind the next step's card, so its text stays clear.
   function celebrateTick(cb) {
     if (calm || !cb.checked) return;
     const item = cb.closest(".ck-item"), stage = cb.closest(".ck-stage"), host = $("#rChecklist");
     const boxes = host.querySelectorAll("input[data-k]"), done = host.querySelectorAll("input[data-k]:checked").length;
     if (focusDialog.open) {
-      const c = $("#fxStage").getBoundingClientRect(), finished = stage && stage.classList.contains("all-done");
-      sprinkleBurst(c.left + c.width / 2, c.top + c.height / 2, finished ? 44 : 26, finished ? 2.6 : 2);
+      const finished = stage && stage.classList.contains("all-done");
+      requestAnimationFrame(() => { // by then the next step's card is in place
+        const card = focusDialog.open && $("#fxStage .fx-card");
+        if (card) sprinkleAround(card.getBoundingClientRect(), finished ? 64 : 40, finished ? 2 : 1.5);
+      });
     } else if (item) {
       item.classList.remove("just"); void item.offsetWidth; item.classList.add("just");
       const b = item.querySelector(".ck-box").getBoundingClientRect();
