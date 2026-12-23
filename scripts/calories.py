@@ -89,8 +89,8 @@ RECIPES = {
         ("raspberries", 340), ("sugar", 5 * TBSP["sugar"]), ("lemon juice", 5),
         ("chocolate", 350), ("heavy cream", 261), ("powdered sugar", 15), ("milk", 124),
         ("chocolate", 100)],  # decoration collar, "as needed": counted like the other cakes' 100 g ribbon
-    "denmark-sweet": [
-        ("milk", 350), ("sugar", 180), ("flour", 60), ("butter", 20), ("vanilla", TSP_VANILLA),
+    "danish-pastry": [
+        ("milk", 280), ("sugar", 144), ("flour", 48), ("butter", 16), ("vanilla", 0.75 * TSP_VANILLA),
         ("flour", 500), ("yeast", 6), ("milk", 210), ("butter", 80), ("sugar", 75), ("egg", 2 * EGG),
         ("vanilla", TSP_VANILLA), ("egg yolk", YOLK), ("milk", 5), ("sesame", 9)],  # sesame: a sprinkle, ~1 tbsp
     "entreme-mold-cake": [
