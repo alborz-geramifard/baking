@@ -95,7 +95,10 @@ RECIPES = {
         ("vanilla", TSP_VANILLA), ("egg yolk", YOLK), ("milk", 5), ("sesame", 9)],  # sesame: a sprinkle, ~1 tbsp
     "sponge-cake": [
         ("egg", 5 * 56),  # it asks for 63-65 g eggs: ~56 g each without the shell
-        ("sugar", 175), ("flour", 225), ("milk", 75), ("baking powder", 5), ("vanilla", 5)],
+        ("sugar", 175), ("flour", 225), ("milk", 75), ("baking powder", 5), ("vanilla", 5),
+        # coffee cream
+        ("heavy cream", 400), ("powdered sugar", 50), ("instant coffee", 4 * TSP_COFFEE), ("vanilla", TSP_VANILLA),
+        ("cocoa", 2)],  # a dusting
     "entreme-mold-cake": [
         ("instant coffee", 3.5 * TSP_COFFEE), ("butter", 39), ("brown sugar", 35), ("sugar", 45), ("egg", 38),
         ("sour cream", 43), ("vanilla", TSP_VANILLA / 2), ("orange zest", 4), ("orange juice", 174), ("flour", 59),
