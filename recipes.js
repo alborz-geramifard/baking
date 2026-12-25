@@ -1084,6 +1084,62 @@ window.RECIPES = [
     ]
   },
   {
+    "id": "sponge-cake",
+    "title": "Sponge Cake",
+    "manual": true,
+    "size": "7 inch",
+    "description": "An airy vanilla sponge cut into three, with whipped coffee cream between the layers and swirled on top.",
+    "glance": {
+      "ingredients": 11,
+      "hands": 60,
+      "cook": [
+        [
+          "Bake the cake (35–40 min)",
+          38
+        ]
+      ],
+      "wait": [
+        [
+          "Cool completely in the pan",
+          90
+        ],
+        [
+          "Chill the finished cake",
+          60
+        ]
+      ],
+      "kcal": 3560
+    },
+    "credits": [
+      {
+        "name": "Cake Yousef",
+        "url": "https://www.instagram.com/cakeyousef/",
+        "note": "The sponge, from the base sponge cake reel on Instagram"
+      }
+    ],
+    "video": {
+      "url": "https://www.instagram.com/reel/Dg49ZGzta4d/",
+      "by": "@cakeyousef",
+      "date": "2026-12-14",
+      "poster": "images/videos/sponge-cake.jpg"
+    },
+    "body": "<div><img src=\"images/videos/sponge-cake.jpg\"/></div>\n<div><b><h1>Ingredients</h1></b></div>\n<div><b><h2>Sponge</h2></b></div>\n<ul>\n<li>5 eggs (63–65 g each in the shell)</li>\n<li>175 g sugar</li>\n<li>225 g flour</li>\n<li>75 g water or milk</li>\n<li>5 g baking powder (about 1 tsp)</li>\n<li>5 g vanilla (about 1 tsp)</li>\n</ul>\n<div><b><h2>Coffee Cream</h2></b></div>\n<ul>\n<li>400 g heavy cream, cold</li>\n<li>50 g powdered sugar</li>\n<li>4 tsp instant coffee (about 7 g)</li>\n<li>15 g hot water (1 tbsp)</li>\n<li>1 tsp vanilla</li>\n</ul>\n<div><b><h2>Topping</h2></b></div>\n<ul>\n<li>Cocoa powder, for dusting</li>\n<li>3 coffee beans</li>\n</ul>\n<div><br></div>\n<div><b><h2>Prepare</h2></b></div>\n<ol>\n<li>Preheat the oven to <b>350°F (180°C)</b>, top and bottom heat, <b>no fan</b>. If you have an oven thermometer, put it inside and go by that.</li>\n<li>Line the base of a tall <b>7-inch (18 cm)</b> round pan with parchment. Leave the sides ungreased, so the batter can climb.</li>\n<li>Separate the <b>5 eggs</b>. Keep every trace of yolk out of the whites, and use a clean, dry mixer bowl.</li>\n</ol>\n<div><b><h2>Egg Foam</h2></b></div>\n<ol>\n<li>Whisk the <b>5 egg whites</b> on high speed for <b>2–3 minutes</b>, until stiff and fluffy.</li>\n<li>Turn down to medium speed and add <b>175 g sugar</b> a little at a time. Once it is all in, whisk for <b>1 more minute</b>.</li>\n<li>Still on medium, add the <b>5 egg yolks</b> one by one, then whisk for <b>1 minute</b>.</li>\n<li>Pour in <b>75 g water or milk</b> and whisk for <b>1 last minute</b>.</li>\n</ol>\n<div><b><h2>Fold in the Flour</h2></b></div>\n<ol>\n<li>Mix <b>225 g flour</b>, <b>5 g baking powder</b> and <b>5 g vanilla</b>. If your vanilla is liquid, add it with the yolks instead.</li>\n<li>Sift the flour mix over the egg foam in <b>2–3 additions</b>. After each one, fold gently in circles with a spatula.</li>\n<li>Stop as soon as no dry flour shows. Mixing any longer knocks the air out.</li>\n</ol>\n<div><b><h2>Bake and Cool</h2></b></div>\n<ol>\n<li>Pour the batter into the pan. Swirl a wooden skewer through it, then tap the pan on the counter a few times to pop the big air bubbles.</li>\n<li>Bake at <b>350°F (180°C) for 35–40 minutes</b>, until a skewer pushed into the middle comes out clean. Keep the door shut for the first 30 minutes.</li>\n<li>Let the cake cool <b>completely in the pan</b>, about 1½ hours.</li>\n<li>Run a thin knife around the edge to free the sides, turn the cake out and peel off the parchment.</li>\n</ol>\n<div><b><h2>Coffee Cream</h2></b></div>\n<ol>\n<li>Stir <b>4 tsp instant coffee</b> into <b>15 g (1 tbsp) hot water</b> until dissolved. Let it cool completely: warm coffee stops the cream from whipping.</li>\n<li>Put <b>400 g cold heavy cream</b>, <b>50 g powdered sugar</b>, <b>1 tsp vanilla</b> and the cooled coffee in a chilled bowl.</li>\n<li>Whip on medium speed to <b>medium-firm peaks</b>: the cream holds its shape but still looks smooth. Stop there, as it turns grainy fast. Keep it in the fridge until the cake is sliced.</li>\n</ol>\n<div><b><h2>Slice and Layer</h2></b></div>\n<ol>\n<li>Make sure the sponge is completely cool, or the cream will melt. If the top is domed, trim it flat with a serrated knife.</li>\n<li>Slice the sponge horizontally into <b>3 even layers</b>. Score a line all around the side first, then cut along it with a long serrated knife while turning the cake.</li>\n<li>Set the bottom sponge on a plate and spread <b>one third of the coffee cream</b> (about 160 g) right to the edge.</li>\n<li>Add the middle sponge, press down lightly and spread the <b>second third</b> of the cream.</li>\n<li>Add the top sponge, cut side down, and spread the <b>last third</b> on top, swirling it with the back of a spoon. Leave the sides bare.</li>\n<li>Chill for at least <b>1 hour</b>, so the cream sets and the slices cut cleanly.</li>\n<li>Just before serving, dust with cocoa and finish with <b>3 coffee beans</b>.</li>\n</ol>\n<div><b><h2>Tips</h2></b></div>\n<ul>\n<li>Making another size? For the sponge, every egg takes 35 g sugar, 45 g flour, 15 g water or milk, 1 g baking powder and 1 g vanilla. These amounts are estimates, scaled by pan area from the 7-inch original:</li>\n<li><b>6-inch pan:</b> 4 eggs, 140 g sugar, 180 g flour, 60 g water or milk, 4 g baking powder, 4 g vanilla. Cream: 320 g heavy cream, 40 g powdered sugar, 3 tsp instant coffee</li>\n<li><b>8-inch pan:</b> 6 eggs, 210 g sugar, 270 g flour, 90 g water or milk, 6 g baking powder, 6 g vanilla. Cream: 480 g heavy cream, 60 g powdered sugar, 5 tsp instant coffee</li>\n<li><b>9-inch pan:</b> 8 eggs, 280 g sugar, 360 g flour, 120 g water or milk, 8 g baking powder, 8 g vanilla. Cream: 640 g heavy cream, 80 g powdered sugar, 6½ tsp instant coffee</li>\n<li>In a different pan size the baking time changes too, so go by the skewer.</li>\n<li>For a moister cake with more coffee flavor, brush each sponge layer with 2 tbsp of cooled coffee before the cream.</li>\n<li>Keep the finished cake in the fridge and eat it within 2 days. The plain sponge can be baked a day ahead and kept wrapped.</li>\n</ul>\n",
+    "created": "2026-12-25",
+    "modified": "2026-12-25",
+    "image": "images/videos/sponge-cake.jpg",
+    "layers": {
+      "stack": [
+        "Sponge",
+        "Coffee cream",
+        "Sponge",
+        "Coffee cream",
+        "Sponge",
+        "Coffee cream"
+      ],
+      "image": "images/layers/sponge-cake.webp"
+    }
+  },
+  {
     "id": "walnut-persian-cookie",
     "title": "Walnut Persian Cookie",
     "description": "Naan-e gerdui: delicate, flourless Persian walnut cookies scented with cardamom.",
