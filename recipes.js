@@ -1047,6 +1047,47 @@ window.RECIPES = [
     ]
   },
   {
+    "id": "sponge-cake",
+    "title": "Sponge Cake",
+    "manual": true,
+    "size": "7 inch",
+    "description": "A tall, airy vanilla sponge with no butter or oil. The plain base that birthday cakes are built on.",
+    "glance": {
+      "ingredients": 6,
+      "hands": 30,
+      "cook": [
+        [
+          "Bake the cake (35–40 min)",
+          38
+        ]
+      ],
+      "wait": [
+        [
+          "Cool completely in the pan",
+          90
+        ]
+      ],
+      "kcal": 1960
+    },
+    "credits": [
+      {
+        "name": "Cake Yousef",
+        "url": "https://www.instagram.com/cakeyousef/",
+        "note": "The base sponge cake reel on Instagram"
+      }
+    ],
+    "video": {
+      "url": "https://www.instagram.com/reel/Dg49ZGzta4d/",
+      "by": "@cakeyousef",
+      "date": "2026-12-14",
+      "poster": "images/videos/sponge-cake.jpg"
+    },
+    "body": "<div><img src=\"images/videos/sponge-cake.jpg\"/></div>\n<div><b><h1>Ingredients</h1></b></div>\n<ul>\n<li>5 eggs (63–65 g each in the shell)</li>\n<li>175 g sugar</li>\n<li>225 g flour</li>\n<li>75 g water or milk</li>\n<li>5 g baking powder (about 1 tsp)</li>\n<li>5 g vanilla (about 1 tsp)</li>\n</ul>\n<div><br></div>\n<div><b><h2>Prepare</h2></b></div>\n<ol>\n<li>Preheat the oven to <b>350°F (180°C)</b>, top and bottom heat, <b>no fan</b>. If you have an oven thermometer, put it inside and go by that.</li>\n<li>Line the base of a tall <b>7-inch (18 cm)</b> round pan with parchment. Leave the sides ungreased, so the batter can climb.</li>\n<li>Separate the <b>5 eggs</b>. Keep every trace of yolk out of the whites, and use a clean, dry mixer bowl.</li>\n</ol>\n<div><b><h2>Egg Foam</h2></b></div>\n<ol>\n<li>Whisk the <b>5 egg whites</b> on high speed for <b>2–3 minutes</b>, until stiff and fluffy.</li>\n<li>Turn down to medium speed and add <b>175 g sugar</b> a little at a time. Once it is all in, whisk for <b>1 more minute</b>.</li>\n<li>Still on medium, add the <b>5 egg yolks</b> one by one, then whisk for <b>1 minute</b>.</li>\n<li>Pour in <b>75 g water or milk</b> and whisk for <b>1 last minute</b>.</li>\n</ol>\n<div><b><h2>Fold in the Flour</h2></b></div>\n<ol>\n<li>Mix <b>225 g flour</b>, <b>5 g baking powder</b> and <b>5 g vanilla</b>. If your vanilla is liquid, add it with the yolks instead.</li>\n<li>Sift the flour mix over the egg foam in <b>2–3 additions</b>. After each one, fold gently in circles with a spatula.</li>\n<li>Stop as soon as no dry flour shows. Mixing any longer knocks the air out.</li>\n</ol>\n<div><b><h2>Bake and Cool</h2></b></div>\n<ol>\n<li>Pour the batter into the pan. Swirl a wooden skewer through it, then tap the pan on the counter a few times to pop the big air bubbles.</li>\n<li>Bake at <b>350°F (180°C) for 35–40 minutes</b>, until a skewer pushed into the middle comes out clean. Keep the door shut for the first 30 minutes.</li>\n<li>Let the cake cool <b>completely in the pan</b>, about 1½ hours.</li>\n<li>Run a thin knife around the edge to free the sides, turn the cake out and peel off the parchment.</li>\n</ol>\n<div><b><h2>Tips</h2></b></div>\n<ul>\n<li>Making another size? Every egg takes 35 g sugar, 45 g flour, 15 g water or milk, 1 g baking powder and 1 g vanilla. These amounts are estimates, scaled by pan area from the 7-inch original:</li>\n<li><b>6-inch pan:</b> 4 eggs, 140 g sugar, 180 g flour, 60 g water or milk, 4 g baking powder, 4 g vanilla</li>\n<li><b>8-inch pan:</b> 6 eggs, 210 g sugar, 270 g flour, 90 g water or milk, 6 g baking powder, 6 g vanilla</li>\n<li><b>9-inch pan:</b> 8 eggs, 280 g sugar, 360 g flour, 120 g water or milk, 8 g baking powder, 8 g vanilla</li>\n<li>In a different pan size the baking time changes too, so go by the skewer.</li>\n<li>It makes a good base for birthday cakes: slice it into layers and fill it.</li>\n</ul>\n",
+    "created": "2026-12-25",
+    "modified": "2026-12-25",
+    "image": "images/videos/sponge-cake.jpg"
+  },
+  {
     "id": "walnut-persian-cookie",
     "title": "Walnut Persian Cookie",
     "description": "Naan-e gerdui: delicate, flourless Persian walnut cookies scented with cardamom.",
