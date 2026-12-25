@@ -342,7 +342,7 @@ def from_dir(spec):
     return recipes
 
 
-KEPT_FIELDS = ("description", "size", "layers", "credits", "glance", "instagram", "leadPhoto", "video")  # written by hand in recipes.js, not in the notes
+KEPT_FIELDS = ("description", "size", "layers", "drawing", "credits", "glance", "instagram", "leadPhoto", "video")  # written by hand in recipes.js, not in the notes
 
 
 def existing_recipes(out):
@@ -480,6 +480,7 @@ def write(recipes, out):
                    "// Add \"layers\" for a layered cake's layer pill: {\"stack\": every layer bottom to top once the sponge is\n"
                    "// sliced, fillings and toppings included; \"extra\": layers a third sponge slice adds (gives a range);\n"
                    "// \"note\": what isn't counted, e.g. a glaze; \"image\": an illustrated slice in images/layers/}. The page counts the list.\n"
+                   "// Add \"drawing\" for a bake without layers: {\"image\": an illustrated cutaway in images/layers/, \"parts\": its labels, top to bottom}.\n"
                    "// Add \"credits\" to a recipe adapted from someone else's: a list of\n"
                    "// {\"name\", \"url\", \"icon\", \"note\"} (icon = a file in images/sources/).\n"
                    "// Add \"glance\" for a checked ingredient count and total time: {\"ingredients\": how many different\n"
@@ -492,7 +493,7 @@ def write(recipes, out):
                    "// (add \"leadPhoto\": \"note\" to keep the note's own picture in front).\n"
                    "// Add \"video\" for a video of the recipe: {\"url\", \"by\", \"date\", \"poster\" (a file in images/videos/)}.\n"
                    "// A recipe with \"manual\": true is written by hand (no note) and kept as it is when the script is re-run.\n"
-                   "// descriptions, sizes, layers, credits, glance, instagram, leadPhoto and video are kept when the script is re-run.\n"
+                   "// descriptions, sizes, layers, drawings, credits, glance, instagram, leadPhoto and video are kept when the script is re-run.\n"
                    "window.RECIPES = " + json.dumps(data, ensure_ascii=False, indent=2) + ";\n",
                    encoding="utf-8")
     print(f"Wrote {len(data)} recipes to {out}")

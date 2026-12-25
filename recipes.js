@@ -3,6 +3,7 @@
 // Add "layers" for a layered cake's layer pill: {"stack": every layer bottom to top once the sponge is
 // sliced, fillings and toppings included; "extra": layers a third sponge slice adds (gives a range);
 // "note": what isn't counted, e.g. a glaze; "image": an illustrated slice in images/layers/}. The page counts the list.
+// Add "drawing" for a bake without layers: {"image": an illustrated cutaway in images/layers/, "parts": its labels, top to bottom}.
 // Add "credits" to a recipe adapted from someone else's: a list of
 // {"name", "url", "icon", "note"} (icon = a file in images/sources/).
 // Add "glance" for a checked ingredient count and total time: {"ingredients": how many different
@@ -15,12 +16,21 @@
 // (add "leadPhoto": "note" to keep the note's own picture in front).
 // Add "video" for a video of the recipe: {"url", "by", "date", "poster" (a file in images/videos/)}.
 // A recipe with "manual": true is written by hand (no note) and kept as it is when the script is re-run.
-// descriptions, sizes, layers, credits, glance, instagram, leadPhoto and video are kept when the script is re-run.
+// descriptions, sizes, layers, drawings, credits, glance, instagram, leadPhoto and video are kept when the script is re-run.
 window.RECIPES = [
   {
     "id": "banana-bread",
     "title": "Banana bread",
     "description": "A moist, deeply banana-y loaf studded with nuts, the kind that disappears by the slice.",
+    "drawing": {
+      "image": "images/layers/banana-bread.webp",
+      "parts": [
+        "Crackled golden crust",
+        "Moist banana crumb",
+        "Chopped walnuts",
+        "Chocolate chips (optional)"
+      ]
+    },
     "glance": {
       "ingredients": 16,
       "hands": 20,
@@ -530,6 +540,15 @@ window.RECIPES = [
     ],
     "manual": true,
     "description": "Shirini Danmarki, the soft Persian “Danish” buns: baked side by side, filled with rose-water custard and topped with a glossy, sesame crust.",
+    "drawing": {
+      "image": "images/layers/danish-pastry.webp",
+      "parts": [
+        "Sesame seeds",
+        "Glossy egg wash",
+        "Rose water custard",
+        "Soft yeast dough"
+      ]
+    },
     "glance": {
       "ingredients": 10,
       "hands": 60,
@@ -721,6 +740,15 @@ window.RECIPES = [
     "id": "ginger-cookies",
     "title": "Ginger Cookies",
     "description": "Soft, chewy molasses cookies, warmly spiced and perfect with a cup of tea.",
+    "drawing": {
+      "image": "images/layers/ginger-cookies.webp",
+      "parts": [
+        "Sparkling sugar coat",
+        "Crackled top",
+        "Soft, chewy center",
+        "Lightly set edge"
+      ]
+    },
     "glance": {
       "ingredients": 13,
       "hands": 20,
@@ -953,6 +981,15 @@ window.RECIPES = [
     "id": "shirini-nargili-irani-persian-coconut-cookies",
     "title": "Shirini Nargili Irani (Persian Coconut Cookies)",
     "description": "Classic Persian coconut cookies: crisp outside, chewy inside, with a whisper of cardamom.",
+    "drawing": {
+      "image": "images/layers/shirini-nargili-irani-persian-coconut-cookies.webp",
+      "parts": [
+        "Chopped pistachios",
+        "Crisp outside",
+        "Chewy coconut center",
+        "Lightly golden edge"
+      ]
+    },
     "glance": {
       "ingredients": 9,
       "hands": 25,
@@ -1050,6 +1087,14 @@ window.RECIPES = [
     "id": "walnut-persian-cookie",
     "title": "Walnut Persian Cookie",
     "description": "Naan-e gerdui: delicate, flourless Persian walnut cookies scented with cardamom.",
+    "drawing": {
+      "image": "images/layers/walnut-persian-cookie.webp",
+      "parts": [
+        "Pistachio slivers",
+        "Finely cracked top",
+        "Ground walnut center"
+      ]
+    },
     "glance": {
       "ingredients": 8,
       "hands": 20,
@@ -1084,6 +1129,16 @@ window.RECIPES = [
     "id": "walnut-raisin-bundt-cake",
     "title": "Walnut–Raisin Bundt Cake",
     "description": "A cozy, golden bundt full of walnuts and plump raisins. Made for slicing and sharing.",
+    "drawing": {
+      "image": "images/layers/walnut-raisin-bundt-cake.webp",
+      "parts": [
+        "Coffee-rose syrup",
+        "Golden fluted crust",
+        "Toasted walnuts",
+        "Plump raisins",
+        "Moist crumb"
+      ]
+    },
     "glance": {
       "ingredients": 16,
       "hands": 30,
