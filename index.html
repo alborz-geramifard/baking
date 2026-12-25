@@ -220,6 +220,7 @@
   .layer-stack b { font-weight: 600; }
   .layer-stack ol { list-style: none; display: flex; flex-wrap: wrap; gap: 4px 6px; margin: 6px 0 0; padding: 0; }
   .layer-stack ol li { display: inline-flex; align-items: center; gap: 5px; padding: 2px 9px 2px 3px; border-radius: 999px; background: color-mix(in srgb, var(--accent) 9%, transparent); }
+  .layer-stack ol li.part { padding-left: 9px; }
   .layer-stack ol .n { display: inline-grid; place-items: center; min-width: 18px; height: 18px; border-radius: 50%; font-size: 11px; font-weight: 700; color: #fff; background: var(--accent); }
   .layer-stack .more, .layer-stack .lnote { display: block; margin-top: 6px; }
   .layer-stack .lnote { font-size: 13px; opacity: .8; }
@@ -1829,6 +1830,14 @@
       + `<a class="layer-art" href="${esc(li.image)}" target="_blank" rel="noopener" title="Open the full-size diagram"><img src="${esc(li.image)}" alt="Illustrated slice showing the ${esc(String(n))} layers, numbered bottom to top: ${esc(li.base.map((x, i) => `${i + 1}. ${x}`).join(", "))}" width="1024" height="1024" onerror="const a = this.parentNode, l = a.parentNode.querySelector('.layer-list'); if (l) l.hidden = false; a.remove()"><span class="polaroid-cap" aria-hidden="true">${esc(String(n))} layers, bottom to top</span></a>`
       + extra + note;
   };
+  // A bake without layers (cookies, a loaf, buns) can have a drawing too ("drawing" in recipes.js): a cutaway whose
+  // labels name its parts, top to bottom. They aren't layers, so there are no numbers and no layer pill. The parts
+  // are listed only if the picture fails to load.
+  const drawingHTML = (d) => {
+    const parts = (Array.isArray(d.parts) ? d.parts : []).map(String);
+    return `<b>What’s inside</b><span class="layer-list" hidden><ol>${parts.map((x) => `<li class="part">${esc(x)}</li>`).join("")}</ol></span>`
+      + `<a class="layer-art" href="${esc(d.image)}" target="_blank" rel="noopener" title="Open the full-size drawing"><img src="${esc(d.image)}" alt="Illustrated cutaway, labelled top to bottom: ${esc(parts.join(", "))}" width="1024" height="1024" onerror="const a = this.parentNode, l = a.parentNode.querySelector('.layer-list'); if (l) l.hidden = false; a.remove()"><span class="polaroid-cap" aria-hidden="true">What’s inside</span></a>`;
+  };
   const sizePills = (r) => r.sizes.map((s, i) => isLayers(s) ? "" : `<li class="pill size"${r.sizeAssumed && i === 0 ? ' title="Not in the title: these cakes are made in an 8-inch round pan"' : ""}>${/^makes/i.test(s) ? PILL_ICO.pieces : PILL_ICO.size}${esc(s)}</li>`);
   const pillList = (items, cls = "") => { const out = items.filter(Boolean); return out.length ? `<ul class="pills${cls}">${out.join("")}</ul>` : ""; };
   const kcalPill = (r) => {
@@ -2943,8 +2952,9 @@
     $("#rTitle").innerHTML = nameHTML(r);
     $("#rPills").outerHTML = pillsHTML(r).replace('<ul class="pills">', '<ul class="pills" id="rPills">') || '<ul class="pills" id="rPills"></ul>';
     const ls = $("#rLayers");
-    ls.hidden = !r.layerInfo;
-    ls.innerHTML = ls.hidden ? "" : `${PILL_ICO.layers}<span>${layerStackHTML(r.layerInfo)}</span>`;
+    const inside = r.layerInfo ? layerStackHTML(r.layerInfo) : r.drawing && r.drawing.image ? drawingHTML(r.drawing) : "";
+    ls.hidden = !inside;
+    ls.innerHTML = inside && `${PILL_ICO.layers}<span>${inside}</span>`;
     $("#rArt").innerHTML = artHTML(r) + `<span class="polaroid-cap${r.name.length > 20 ? " long" : ""}" aria-hidden="true">${esc(r.name)}</span>`;
     $("#rCredits").innerHTML = creditsHTML(r);
     $("#rVideo").innerHTML = videoHTML(r);
