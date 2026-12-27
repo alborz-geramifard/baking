@@ -221,9 +221,6 @@
   .layer-stack ol { list-style: none; display: flex; flex-wrap: wrap; gap: 4px 6px; margin: 6px 0 0; padding: 0; }
   .layer-stack ol li { display: inline-flex; align-items: center; gap: 5px; padding: 2px 9px 2px 3px; border-radius: 999px; background: color-mix(in srgb, var(--accent) 9%, transparent); }
   .layer-stack ol li.part { padding-left: 9px; }
-  .layer-stack ol .n { display: inline-grid; place-items: center; min-width: 18px; height: 18px; border-radius: 50%; font-size: 11px; font-weight: 700; color: #fff; background: var(--accent); }
-  .layer-stack .more, .layer-stack .lnote { display: block; margin-top: 6px; }
-  .layer-stack .lnote { font-size: 13px; opacity: .8; }
   .layer-stack .layer-list { display: block; }
   .layer-stack .layer-list[hidden] { display: none; }
   /* An illustrated slice of the cake with the numbered layers, shown instead of the list; click for full size. */
@@ -231,7 +228,6 @@
   .layer-stack .layer-art:hover, .layer-stack .layer-art:focus-visible { transform: rotate(0deg) translateY(-3px); }
   .layer-stack .layer-art .polaroid-cap { left: 10px; right: 10px; height: 44px; font-size: 22px; }
   .layer-stack .layer-art::before { width: 74px; height: 20px; top: -9px; rotate: -4deg; }
-  .layer-stack .layer-art + .more, .layer-stack .layer-art + .lnote { margin-top: 16px; }
   /* Credits: recipes I adapted from someone else's, with the source's own icon */
   .credits { margin-top: 22px; }
   .credits:empty { display: none; }
@@ -381,7 +377,7 @@
     color: var(--accent); background: color-mix(in srgb, var(--accent) 12%, transparent); }
   .ck-txt { flex: 1; min-width: 0; overflow-wrap: anywhere; }
   .ck-txt b, .ck-txt strong { font-weight: 650; }
-  .ck-txt ul { margin: 4px 0 0; padding-left: 1.2em; font-size: .94em; }
+  .ck-txt ul { list-style: disc; margin: 4px 0; padding-left: 1.2em; font-size: .94em; }
   .ck-txt ul li::marker { color: var(--accent); }
   .ck-item input:focus-visible ~ .ck-box { outline: 2px solid var(--accent); outline-offset: 2px; }
   .ck-item input:checked ~ .ck-box { background: var(--accent); border-color: var(--accent); }
@@ -431,7 +427,7 @@
   .fx-where { display: flex; align-items: center; flex-wrap: wrap; gap: 10px; margin: 0 0 18px; font-size: 13px; letter-spacing: .12em; text-transform: uppercase; font-weight: 600; color: var(--ink-soft); }
   .fx-txt { font-family: var(--serif); font-size: clamp(22px, 3.6vw, 32px); line-height: 1.4; overflow-wrap: anywhere; }
   .fx-txt b, .fx-txt strong { font-weight: 650; color: var(--accent); }
-  .fx-txt ul { margin: 10px 0 0; padding-left: 1.2em; font-size: .8em; }
+  .fx-txt ul { margin: 10px 0; padding-left: 1.2em; font-size: .9em; }
   .fx-txt ul li::marker { color: var(--accent); }
   .fx-card.done { background: color-mix(in srgb, var(--ink-soft) 9%, var(--paper)); }
   .fx-card.done .fx-txt { color: var(--ink-soft); opacity: .8; }
@@ -1161,7 +1157,7 @@
       const base = L.stack.map(String), extra = (L.extra || []).map(String), n = base.length, max = n + extra.length;
       const label = `${n}${max > n ? "–" + max : ""} layers`;
       const all = base.concat(extra).map((x, i) => `${i + 1}. ${x}`);
-      r.layerInfo = { label, base, extra, note: String(L.note || ""), image: String(L.image || ""),
+      r.layerInfo = { label, base, extra, image: String(L.image || ""),
         // plain text for the pill's tooltip
         stack: `Bottom to top: ${all.slice(0, n).join(", ")}${extra.length ? `; sponge sliced into 3: + ${all.slice(n).join(", ")}` : ""}.` };
     } else r.layerInfo = null;
@@ -1817,20 +1813,12 @@
   const layerPills = (r) => r.layerInfo
     ? [`<li class="pill layers"${r.layerInfo.stack ? ` title="${esc(r.layerInfo.stack)}"` : ""}>${PILL_ICO.layers}${esc(r.layerInfo.label)}</li>`]
     : r.sizes.filter(isLayers).map((s) => `<li class="pill layers">${PILL_ICO.layers}${esc(s)}</li>`);
-  // The recipe page's layer line. A cake with an illustrated slice shows the count and the picture (its numbered
-  // labels are the base list, which stays hidden and only comes back if the picture fails to load). The layers a
-  // third sponge slice adds aren't in the pictures, so they stay listed under it, numbered on from the base.
-  // A cake without a picture shows each layer numbered, bottom to top, so the count can be checked at a glance.
-  const layerStackHTML = (li) => {
-    const item = (x, i) => `<li><span class="n">${i}</span>${esc(x)}</li>`;
+  // On the recipe page a layered cake shows only its illustrated slice, whose labels name the layers. They aren't
+  // written out as text: a cake without a drawing shows nothing here (its layer pill still gives the count).
+  const layerArtHTML = (li) => {
+    if (!li.image) return "";
     const n = li.base.length;
-    const base = `<ol>${li.base.map((x, i) => item(x, i + 1)).join("")}</ol>`;
-    const extra = li.extra.length ? `<span class="more">With the sponge sliced into 3, add on top:</span><ol>${li.extra.map((x, i) => item(x, n + i + 1)).join("")}</ol>` : "";
-    const note = li.note ? `<span class="lnote">${esc(li.note)}</span>` : "";
-    if (!li.image) return `<b>${esc(li.label)}</b>, bottom to top:${base}${extra}${note}`;
-    return `<b>${esc(li.label)}</b>, numbered bottom to top:<span class="layer-list" hidden>${base}</span>`
-      + `<a class="layer-art" href="${esc(li.image)}" target="_blank" rel="noopener" title="Open the full-size diagram"><img src="${esc(li.image)}" alt="Illustrated slice showing the ${esc(String(n))} layers, numbered bottom to top: ${esc(li.base.map((x, i) => `${i + 1}. ${x}`).join(", "))}" width="1024" height="1024" onerror="const a = this.parentNode, l = a.parentNode.querySelector('.layer-list'); if (l) l.hidden = false; a.remove()"><span class="polaroid-cap" aria-hidden="true">${esc(String(n))} layers, bottom to top</span></a>`
-      + extra + note;
+    return `<a class="layer-art" href="${esc(li.image)}" target="_blank" rel="noopener" title="Open the full-size diagram"><img src="${esc(li.image)}" alt="Illustrated slice showing the ${n} layers, numbered bottom to top: ${esc(li.base.map((x, i) => `${i + 1}. ${x}`).join(", "))}" width="1024" height="1024" onerror="this.closest('.layer-stack').hidden = true"><span class="polaroid-cap" aria-hidden="true">${n} layers, bottom to top</span></a>`;
   };
   // A bake without layers (cookies, a loaf, buns) can have a drawing too ("drawing" in recipes.js): a cutaway whose
   // labels name its parts, top to bottom. They aren't layers, so there are no numbers and no layer pill. The parts
@@ -2729,6 +2717,118 @@
   }
   const subsHTML = (l) => l.subs && l.subs.length ? `<ul>${l.subs.map((h) => `<li>${h}</li>`).join("")}</ul>` : "";
 
+  /* ---------- One bullet per ingredient ----------
+     A step that uses several ingredients shows them as a list, in the order the note names them:
+     "Cream 113 g butter and 100 g sugar until fluffy." becomes "Cream:" + two bullets + "until fluffy."
+     Only commas, "and" and "+" between ingredients are dropped; "with", "in", "over"… start their bullet
+     ("8 g gelatin" / "in 40 g cold water"). Steps with one ingredient, or a separate action for each, stay sentences. */
+  const BL_UNITS = "kg|g|mg|ml|cl|dl|l|cups?|tbsps?|tsps?|oz|lbs?|sticks?|pinch(?:es)?|dash(?:es)?|cans?";
+  const BL_Q = `(?:[~≈]?${NUM}(?:\\s*[–-]\\s*${NUM})?(?:\\s*(?:${BL_UNITS})\\b|(?=\\s+[a-z]))|(?:an?\\s+)?(?:small\\s+)?(?:pinch|dash|handful|splash)\\b|one(?=\\s+(?:orange|lemon|lime|egg|banana)\\b))`;
+  // Brackets are masked before matching: \x02 = holds an amount, as in "Vanilla (1 tsp)"; \x01 = anything else
+  const BL_AMOUNT_IN = new RegExp(`^\\(\\s*(?:\\d+|[~≈]?${NUM}(?:\\s*[–-]\\s*${NUM})?\\s*(?:${BL_UNITS})\\b.*)\\)$`, "i");
+  const BL_PAR = "(?:\\s*[\\x01\\x02]+)?";
+  const BL_COUNTED = new RegExp(`(?:then\\s+)?(?:(?:the|another|about|remaining|last)\\s+)*(${BL_Q})${BL_PAR}`, "iy");
+  // where an ingredient's name ends and the instruction goes on
+  const BL_STOP = /\s*(?:[,;:+>]|=>|\.(?=\s|$)|$)|\s+(?:and|until|for|while|on|at|to|before|after|almost|together|separately|by|from|let|soak|bloom|mix|whisk|stir|in|into|over|with|then)(?=[\s.,;]|$)/gi;
+  const BL_JOIN = /\s*,\s*(?:and\s+)?|\s+and\s+|\s*\+\s*/iy;
+  const BL_PREP = /\s+(?=(?:in|into|over|with)\s)/iy;
+  const BL_VERB = new RegExp(`(?:^|[\\s:])(?:${VERBS}|mixing|heating)(?:\\s*\\x01+)?(?:\\s+(?:in|together))?\\s+|:\\s+`, "gi");
+  const BL_ACTION = new RegExp(`^(?:${VERBS.replace("|cream|", "|").replace("|top|", "|")})\\b`, "i");
+
+  // The ingredient starting at i in the masked text: { end, n: has an amount, bare: only an amount ("…oil, 48 g") }
+  function ingredientAt(m, i) {
+    const nameEnd = (from) => { BL_STOP.lastIndex = from; return BL_STOP.exec(m).index; };
+    const withIf = (o) => { const x = /^,?\s+if (?:using|desired)\b/i.exec(m.slice(o.end)); if (x) o.end += x[0].length; return o; };
+    BL_COUNTED.lastIndex = i;
+    const c = BL_COUNTED.exec(m);
+    if (c) {
+      const from = i + c[0].length, end = nameEnd(from), rest = m.slice(from, end);
+      const isUnit = new RegExp(`(?:${BL_UNITS}|handful|splash)$`, "i").test(c[1]);
+      if (!isUnit && (NOT_MIXED.test(rest) || TEMP_AFTER.test(rest) || /^\s*(?:of|even|equal)\b/i.test(rest))) return null;
+      return withIf({ end, n: 1, bare: !/[a-z]/i.test(rest) });
+    }
+    const end = nameEnd(i), t = m.slice(i, end).replace(/^then /i, "");
+    if (!/^\p{L}/u.test(t) || BL_ACTION.test(t)) return null;
+    if (/^[^\x01\x02]{2,45}\x02+$/.test(t) || new RegExp(`^\\p{L}[\\p{L} ]{2,40}\\s${BL_Q}$`, "iu").test(t)) return { end, n: 1 }; // "Cream (360 ml)", "salt 1/4 tsp"
+    if (/^(?:the|cooled|dissolved|bloomed|melted) \p{L}+(?: \p{L}+){0,5}$/iu.test(t) || /^\p{L}+(?: \p{L}+)? mixture$/iu.test(t)) return { end, n: 0 }; // "the cooled coffee"
+    if (/^\p{L}{4,}$/u.test(t) && !/^(?:well|both|until|together|again)$/i.test(t) && /^\s+and\s+(?:one|\d)/.test(m.slice(end))) return { end, n: 0 }; // "saffron and one orange zest"
+    return null;
+  }
+  // The runs of two or more ingredients in a step's text: [{ items: [[start, end], …] }, …]
+  function ingredientRuns(text) {
+    const m = text.replace(/\([^()]*\)/g, (p) => (BL_AMOUNT_IN.test(p) ? "\x02" : "\x01").repeat(p.length));
+    // "Garnish with nuts, chocolate curls, or cocoa powder": a plain list, no amounts
+    const g = /^\s*(?:garnish|decorate|sprinkle)(?: with)?\s+(?!the\b)(?=\D+$)/i.exec(m);
+    if (g) {
+      const end = g[0].length + m.slice(g[0].length).search(/\s+on top\b|\.(?:\s|$)|$/), items = [];
+      let at = g[0].length;
+      for (const x of m.slice(at, end).matchAll(/\s*,\s*(?:(?:or|and)\s+)?|\s+(?:or|and)\s+/g)) { items.push([at, g[0].length + x.index]); at = g[0].length + x.index + x[0].length; }
+      return items.length ? [{ items: [...items, [at, end]] }] : [];
+    }
+    // an ingredient can start at an amount, right after a verb ("Add the banana mixture, 1 tsp…") or after a colon
+    const starts = new Set();
+    for (const v of m.matchAll(BL_VERB)) starts.add(v.index + v[0].length);
+    for (const w of m.matchAll(/(?<![^\s(])\S/g)) starts.add(-w.index - 1); // negative: only if it has an amount in front
+    const order = [...starts].map((x) => x < 0 ? [-x - 1, true] : [x, false]).sort((a, b) => a[0] - b[0] || a[1] - b[1]);
+    const runs = [];
+    let from = 0;
+    for (const [i, needAmount] of order) {
+      if (i < from) continue;
+      BL_COUNTED.lastIndex = i;
+      if (needAmount && !BL_COUNTED.test(m)) continue;
+      const first = ingredientAt(m, i);
+      if (!first || first.bare) continue;
+      const items = [[i, first.end]];
+      let amounts = first.n;
+      for (;;) {
+        const last = items[items.length - 1];
+        BL_JOIN.lastIndex = BL_PREP.lastIndex = last[1];
+        const j = BL_JOIN.exec(m), p = !j && BL_PREP.exec(m);
+        if (!j && !p) break;
+        const at = last[1] + (j || p)[0].length, x = ingredientAt(m, p ? at + /^\S+\s+/.exec(m.slice(at))[0].length : at);
+        if (!x || (p && !x.n)) break;
+        if (x.bare) { if (p) break; last[1] = x.end; continue; } // the same ingredient's weight again
+        items.push([at, x.end]); amounts += x.n;
+      }
+      from = items[items.length - 1][1];
+      if (items.length > 1 && amounts) runs.push({ items });
+    }
+    return runs;
+  }
+  function bulletIngredients(html) {
+    const root = inertDiv(); root.innerHTML = html;
+    const text = root.textContent, runs = ingredientRuns(text);
+    if (!runs.length) return html;
+    // the note's HTML between two text positions, keeping its bold, italics and links
+    const cut = (a, b) => {
+      const c = root.cloneNode(true), w = c.ownerDocument.createTreeWalker(c, NodeFilter.SHOW_TEXT), nodes = [];
+      while (w.nextNode()) nodes.push(w.currentNode);
+      let at = 0;
+      for (const n of nodes) { const len = n.length; n.data = n.data.slice(Math.max(0, a - at), Math.max(0, b - at)); at += len; }
+      c.querySelectorAll("*").forEach((e) => { if (!e.textContent) e.remove(); });
+      return c.innerHTML.trim();
+    };
+    let out = "", at = 0;
+    const between = (end) => { // the words around a list, without the comma or full stop left behind by it
+      const a = at ? at + /^[\s,;.]*(?:=>\s*)?/.exec(text.slice(at))[0].length : 0;
+      return a < end ? cut(a, a + text.slice(a, end).trimEnd().length) : "";
+    };
+    for (const { items } of runs) {
+      const lead = between(items[0][0]);
+      out += `${lead}${/:$/.test(text.slice(0, items[0][0]).trim()) ? "" : ":"}<ul>${items.map(([a, b]) => `<li>${cut(a, b)}</li>`).join("")}</ul>`;
+      at = items[items.length - 1][1];
+    }
+    return out + between(text.length);
+  }
+  // A step's text: its own sub-list if the note has one, otherwise its ingredients as bullets.
+  function stepHTML(l) {
+    if (!l.subs || !l.subs.length) return bulletIngredients(l.html);
+    // "<b>150 g brown sugar</b>for 2–3 min": the instruction stuck to the last ingredient goes under the list
+    const subs = [...l.subs], x = /^(<b>(?:(?!<\/b>).)*<\/b>)((?:<span[^>]*>)?\p{L}.*)$/su.exec(subs[subs.length - 1]);
+    if (x) subs[subs.length - 1] = x[1];
+    return l.html + subsHTML({ subs }) + (x ? x[2] : "");
+  }
+
   // Ticks live in localStorage, one entry per recipe: { itemKey: 1 }. Item keys come from the item's text,
   // so they survive the page being re-rendered and only go stale if the recipe itself changes.
   const CK_PREFIX = "bakingbook:checks:";
@@ -2746,7 +2846,7 @@
     const keyFor = (kind, stage, text) => { const base = `${kind}|${stage || ""}|${text}`; const k = used.get(base) || 0; used.set(base, k + 1); return hash(base + "#" + k).toString(36); };
     const item = (kind, stage, l, num) => {
       const k = keyFor(kind, stage, l.text);
-      return `<li><label class="ck-item"><input type="checkbox" data-k="${k}"><span class="ck-box">${TICK}</span>${num ? `<span class="ck-num">${num}</span>` : ""}<span class="ck-txt">${l.html}${subsHTML(l)}</span></label></li>`;
+      return `<li><label class="ck-item"><input type="checkbox" data-k="${k}"><span class="ck-box">${TICK}</span>${num ? `<span class="ck-num">${num}</span>` : ""}<span class="ck-txt">${stepHTML(l)}</span></label></li>`;
     };
     const raws = (g) => g.raws.map((h) => `<div class="note ck-raw">${h}</div>`).join("");
     const head = (icon, title, extra = "") => `<h2 class="ck-h">${iconSVG(icon)}${title}${extra}</h2>`;
@@ -2809,7 +2909,7 @@
      checklist (so it's saved like any other tick) and moves on to the step right after it, ticked or not. */
   const focusDialog = $("#focusDialog");
   let fxSteps = [], fxIdx = 0, wakeLock = null;
-  const fxStrip = (html) => { const d = inertDiv(); d.innerHTML = html; d.querySelectorAll("ul").forEach((u) => u.remove()); return d.textContent.trim(); };
+  const fxStrip = (html) => { const d = inertDiv(); d.innerHTML = html; d.querySelectorAll("ul").forEach((u) => u.replaceWith(" " + [...u.children].map((li) => li.textContent.trim()).join(", ") + " ")); return normT(d.textContent); };
   function collectSteps() {
     return [...$("#rChecklist").querySelectorAll("input[data-k]")].map((cb) => {
       const item = cb.closest(".ck-item"), stage = cb.closest(".ck-stage"), group = stage && stage.querySelector(":scope > .ck-group");
@@ -2963,9 +3063,9 @@
     $("#rTitle").innerHTML = nameHTML(r);
     $("#rPills").outerHTML = pillsHTML(r).replace('<ul class="pills">', '<ul class="pills" id="rPills">') || '<ul class="pills" id="rPills"></ul>';
     const ls = $("#rLayers");
-    const inside = r.layerInfo ? layerStackHTML(r.layerInfo) : r.drawing && r.drawing.image ? drawingHTML(r.drawing) : "";
+    const inside = r.layerInfo ? layerArtHTML(r.layerInfo) : r.drawing && r.drawing.image ? drawingHTML(r.drawing) : "";
     ls.hidden = !inside;
-    ls.innerHTML = inside && `${PILL_ICO.layers}<span>${inside}</span>`;
+    ls.innerHTML = inside && (r.layerInfo ? inside : `${PILL_ICO.layers}<span>${inside}</span>`);
     $("#rArt").innerHTML = artHTML(r) + `<span class="polaroid-cap${r.name.length > 20 ? " long" : ""}" aria-hidden="true">${esc(r.name)}</span>`;
     $("#rCredits").innerHTML = creditsHTML(r);
     $("#rVideo").innerHTML = videoHTML(r);
