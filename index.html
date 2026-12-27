@@ -2860,9 +2860,10 @@
     });
   }
   // Ticks saved before the page was opened have no undo history. In Focus mode the steps go in order, so Undo
-  // then unticks the step on screen, or the nearest ticked one before it.
+  // then unticks the step on screen, or the nearest ticked one before it, or (when an earlier step was
+  // skipped, so the ticks are all further on) the last ticked one.
   function fxLastTicked() {
-    const s = fxSteps.slice(0, fxIdx + 1).findLast((x) => x.cb.checked);
+    const ticked = (x) => x.cb.checked, s = fxSteps.slice(0, fxIdx + 1).findLast(ticked) || fxSteps.findLast(ticked);
     return s && [[s.cb.dataset.k, false]];
   }
   function renderFocus() {
