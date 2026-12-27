@@ -221,9 +221,6 @@
   .layer-stack ol { list-style: none; display: flex; flex-wrap: wrap; gap: 4px 6px; margin: 6px 0 0; padding: 0; }
   .layer-stack ol li { display: inline-flex; align-items: center; gap: 5px; padding: 2px 9px 2px 3px; border-radius: 999px; background: color-mix(in srgb, var(--accent) 9%, transparent); }
   .layer-stack ol li.part { padding-left: 9px; }
-  .layer-stack ol .n { display: inline-grid; place-items: center; min-width: 18px; height: 18px; border-radius: 50%; font-size: 11px; font-weight: 700; color: #fff; background: var(--accent); }
-  .layer-stack .more, .layer-stack .lnote { display: block; margin-top: 6px; }
-  .layer-stack .lnote { font-size: 13px; opacity: .8; }
   .layer-stack .layer-list { display: block; }
   .layer-stack .layer-list[hidden] { display: none; }
   /* An illustrated slice of the cake with the numbered layers, shown instead of the list; click for full size. */
@@ -231,7 +228,6 @@
   .layer-stack .layer-art:hover, .layer-stack .layer-art:focus-visible { transform: rotate(0deg) translateY(-3px); }
   .layer-stack .layer-art .polaroid-cap { left: 10px; right: 10px; height: 44px; font-size: 22px; }
   .layer-stack .layer-art::before { width: 74px; height: 20px; top: -9px; rotate: -4deg; }
-  .layer-stack .layer-art + .more, .layer-stack .layer-art + .lnote { margin-top: 16px; }
   /* Credits: recipes I adapted from someone else's, with the source's own icon */
   .credits { margin-top: 22px; }
   .credits:empty { display: none; }
@@ -1161,7 +1157,7 @@
       const base = L.stack.map(String), extra = (L.extra || []).map(String), n = base.length, max = n + extra.length;
       const label = `${n}${max > n ? "–" + max : ""} layers`;
       const all = base.concat(extra).map((x, i) => `${i + 1}. ${x}`);
-      r.layerInfo = { label, base, extra, note: String(L.note || ""), image: String(L.image || ""),
+      r.layerInfo = { label, base, extra, image: String(L.image || ""),
         // plain text for the pill's tooltip
         stack: `Bottom to top: ${all.slice(0, n).join(", ")}${extra.length ? `; sponge sliced into 3: + ${all.slice(n).join(", ")}` : ""}.` };
     } else r.layerInfo = null;
@@ -1817,20 +1813,12 @@
   const layerPills = (r) => r.layerInfo
     ? [`<li class="pill layers"${r.layerInfo.stack ? ` title="${esc(r.layerInfo.stack)}"` : ""}>${PILL_ICO.layers}${esc(r.layerInfo.label)}</li>`]
     : r.sizes.filter(isLayers).map((s) => `<li class="pill layers">${PILL_ICO.layers}${esc(s)}</li>`);
-  // The recipe page's layer line. A cake with an illustrated slice shows the count and the picture (its numbered
-  // labels are the base list, which stays hidden and only comes back if the picture fails to load). The layers a
-  // third sponge slice adds aren't in the pictures, so they stay listed under it, numbered on from the base.
-  // A cake without a picture shows each layer numbered, bottom to top, so the count can be checked at a glance.
-  const layerStackHTML = (li) => {
-    const item = (x, i) => `<li><span class="n">${i}</span>${esc(x)}</li>`;
+  // On the recipe page a layered cake shows only its illustrated slice, whose labels name the layers. They aren't
+  // written out as text: a cake without a drawing shows nothing here (its layer pill still gives the count).
+  const layerArtHTML = (li) => {
+    if (!li.image) return "";
     const n = li.base.length;
-    const base = `<ol>${li.base.map((x, i) => item(x, i + 1)).join("")}</ol>`;
-    const extra = li.extra.length ? `<span class="more">With the sponge sliced into 3, add on top:</span><ol>${li.extra.map((x, i) => item(x, n + i + 1)).join("")}</ol>` : "";
-    const note = li.note ? `<span class="lnote">${esc(li.note)}</span>` : "";
-    if (!li.image) return `<b>${esc(li.label)}</b>, bottom to top:${base}${extra}${note}`;
-    return `<b>${esc(li.label)}</b>, numbered bottom to top:<span class="layer-list" hidden>${base}</span>`
-      + `<a class="layer-art" href="${esc(li.image)}" target="_blank" rel="noopener" title="Open the full-size diagram"><img src="${esc(li.image)}" alt="Illustrated slice showing the ${esc(String(n))} layers, numbered bottom to top: ${esc(li.base.map((x, i) => `${i + 1}. ${x}`).join(", "))}" width="1024" height="1024" onerror="const a = this.parentNode, l = a.parentNode.querySelector('.layer-list'); if (l) l.hidden = false; a.remove()"><span class="polaroid-cap" aria-hidden="true">${esc(String(n))} layers, bottom to top</span></a>`
-      + extra + note;
+    return `<a class="layer-art" href="${esc(li.image)}" target="_blank" rel="noopener" title="Open the full-size diagram"><img src="${esc(li.image)}" alt="Illustrated slice showing the ${n} layers, numbered bottom to top: ${esc(li.base.map((x, i) => `${i + 1}. ${x}`).join(", "))}" width="1024" height="1024" onerror="this.closest('.layer-stack').hidden = true"><span class="polaroid-cap" aria-hidden="true">${n} layers, bottom to top</span></a>`;
   };
   // A bake without layers (cookies, a loaf, buns) can have a drawing too ("drawing" in recipes.js): a cutaway whose
   // labels name its parts, top to bottom. They aren't layers, so there are no numbers and no layer pill. The parts
@@ -3075,9 +3063,9 @@
     $("#rTitle").innerHTML = nameHTML(r);
     $("#rPills").outerHTML = pillsHTML(r).replace('<ul class="pills">', '<ul class="pills" id="rPills">') || '<ul class="pills" id="rPills"></ul>';
     const ls = $("#rLayers");
-    const inside = r.layerInfo ? layerStackHTML(r.layerInfo) : r.drawing && r.drawing.image ? drawingHTML(r.drawing) : "";
+    const inside = r.layerInfo ? layerArtHTML(r.layerInfo) : r.drawing && r.drawing.image ? drawingHTML(r.drawing) : "";
     ls.hidden = !inside;
-    ls.innerHTML = inside && `${PILL_ICO.layers}<span>${inside}</span>`;
+    ls.innerHTML = inside && (r.layerInfo ? inside : `${PILL_ICO.layers}<span>${inside}</span>`);
     $("#rArt").innerHTML = artHTML(r) + `<span class="polaroid-cap${r.name.length > 20 ? " long" : ""}" aria-hidden="true">${esc(r.name)}</span>`;
     $("#rCredits").innerHTML = creditsHTML(r);
     $("#rVideo").innerHTML = videoHTML(r);
