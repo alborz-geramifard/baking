@@ -1110,7 +1110,7 @@ window.RECIPES = [
       ],
       "kcal": 3560
     },
-    "creditsIntro": "This is mainly my wife Nastaran's interpretation. I helped with the coffee and a few other things. The original sponge recipe is Cake Yousef's.",
+    "creditsIntro": "This is my wife Nastaran's interpretation. The original sponge recipe is Cake Yousef's.",
     "credits": [
       {
         "name": "Nastaran",
