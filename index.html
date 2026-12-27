@@ -450,6 +450,7 @@
   .fx-done .big { font-size: 64px; line-height: 1; margin-bottom: 12px; }
   .fx-done h2 { font-family: var(--serif); font-weight: 500; font-size: clamp(28px, 5vw, 40px); margin: 0 0 8px; }
   .fx-done p { margin: 0; color: var(--ink-soft); }
+  @media (hover: none) { .ck-keys { display: none; } } /* no keyboard hint on phones and tablets */
   @media print { .ck-focus { display: none !important; } }
 
   .recipe-view > footer { padding-top: 24px; }
@@ -974,7 +975,7 @@
       <div class="label"><i class="sec-ic" id="labelIcon"></i>Bake along</div>
       <div class="ck-meta">
         <span class="ck-count" id="ckCount" aria-live="polite"></span>
-        <button class="btn ck-focus" id="ckFocus" type="button" title="Show one step at a time, full screen">
+        <button class="btn ck-focus" id="ckFocus" type="button" aria-keyshortcuts="F" title="Show one step at a time, full screen (press F; Esc to leave)">
           <svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M4 8V4h4M20 8V4h-4M4 16v4h4M20 16v4h-4"/><circle cx="12" cy="12" r="3"/></svg>
           Focus mode
         </button>
@@ -984,7 +985,7 @@
         </button>
       </div>
       <div class="ck-bar" aria-hidden="true"><i id="ckBar"></i></div>
-      <p class="ck-hint">Tick steps off as you go, or use <b>Focus mode</b> for one step at a time. Saved on this device only.</p>
+      <p class="ck-hint">Tick steps off as you go, or use <b>Focus mode</b> for one step at a time<span class="ck-keys"> (press <b>F</b>, then <b>Esc</b> to leave)</span>. Saved on this device only.</p>
     </div>
     <div class="checklist" id="rChecklist"></div>
     <div class="note as-written" id="rBody" hidden></div>
@@ -3000,7 +3001,10 @@
 
   document.addEventListener("keydown", (e) => {
     if (!document.body.classList.contains("viewing") || shareDialog.open || focusDialog.open) return;
+    if (e.repeat) return; // holding Esc to leave Focus mode shouldn't also leave the recipe
     if (e.key === "Escape") location.hash = "";
+    // F opens Focus mode (Esc closes it, built into <dialog>); Cmd/Ctrl+F stays the browser's Find
+    if (e.key.toLowerCase() === "f" && !e.metaKey && !e.ctrlKey && !e.altKey && !e.target.closest("input:not([type=checkbox]), textarea, select, [contenteditable]")) { e.preventDefault(); openFocus(); }
   });
 
   /* ---------- Share ----------
