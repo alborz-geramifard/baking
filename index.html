@@ -347,7 +347,7 @@
   .ck-top .label { margin: 0; }
   .ck-meta { display: flex; align-items: center; gap: 12px; }
   .ck-count { font-size: 13px; color: var(--ink-soft); font-variant-numeric: tabular-nums; white-space: nowrap; }
-  .ck-reset { padding: 7px 13px; font-size: 13px; }
+  .ck-reset, .ck-undo { padding: 7px 13px; font-size: 13px; }
   .ck-bar { grid-column: 1 / -1; height: 6px; border-radius: 99px; background: color-mix(in srgb, var(--accent) 12%, transparent); overflow: hidden; }
   .ck-bar i { display: block; height: 100%; width: 0; border-radius: inherit; background: linear-gradient(90deg, var(--accent), var(--accent-2)); transition: width .45s var(--ease-out, ease); }
   .ck-hint { grid-column: 1 / -1; margin: 2px 0 0; font-size: 13px; color: var(--ink-soft); }
@@ -400,14 +400,16 @@
   .as-written[hidden] { display: none; }
   @media (max-width: 560px) {
     .ck-top { grid-template-columns: 1fr; }
-    .ck-meta { justify-content: space-between; }
+    .ck-meta { justify-content: space-between; flex-wrap: wrap; gap: 8px 6px; }
+    .ck-count { flex-basis: 100%; }
+    .ck-meta .btn { padding-inline: 10px; }
     .ck-h { font-size: 25px; }
     .ck-h svg.ic { width: 34px; height: 34px; }
     .ck-stage { padding: 14px 12px; }
     .ck-item { font-size: 16.5px; padding: 10px 12px; gap: 10px; }
   }
   @media print {
-    .ck-reset, .ck-bar, .ck-hint, .ck-count { display: none !important; }
+    .ck-reset, .ck-undo, .ck-bar, .ck-hint, .ck-count { display: none !important; }
     .ck-item { break-inside: avoid; opacity: 1 !important; }
   }
 
@@ -445,6 +447,12 @@
   .fx-foot .btn { padding: 14px 20px; font-size: 16px; justify-content: center; }
   .fx-go { flex: 1; background: var(--accent); border-color: var(--accent); color: #fff; font-weight: 600; }
   .fx-go:hover { color: #fff; filter: brightness(1.06); }
+  @media (max-width: 520px) { /* three buttons on a phone: Undo is icon only, so "Done, next step" keeps its room */
+    .fx-undo span { display: none; }
+    .fx-foot { gap: 8px; }
+    .fx-foot .btn { padding-inline: 14px; }
+    .fx-go { min-width: 0; white-space: normal; }
+  }
   .btn:disabled { opacity: .45; cursor: default; pointer-events: none; }
   .fx-done { text-align: center; cursor: default; }
   .fx-done .big { font-size: 64px; line-height: 1; margin-bottom: 12px; }
@@ -979,13 +987,17 @@
           <svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M4 8V4h4M20 8V4h-4M4 16v4h4M20 16v4h-4"/><circle cx="12" cy="12" r="3"/></svg>
           Focus mode
         </button>
+        <button class="btn ck-undo" id="ckUndo" type="button" aria-keyshortcuts="U" title="Undo the last tick, untick or reset (press U)" disabled>
+          <svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M9 14 4 9l5-5"/><path d="M4 9h10.5a5.5 5.5 0 0 1 0 11H11"/></svg>
+          Undo
+        </button>
         <button class="btn ck-reset" id="ckReset" type="button" title="Untick every step">
           <svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M3 12a9 9 0 1 0 3-6.7L3 8"/><path d="M3 3v5h5"/></svg>
           Reset
         </button>
       </div>
       <div class="ck-bar" aria-hidden="true"><i id="ckBar"></i></div>
-      <p class="ck-hint">Tick steps off as you go, or use <b>Focus mode</b> for one step at a time<span class="ck-keys"> (press <b>F</b>, then <b>Esc</b> to leave)</span>. Saved on this device only.</p>
+      <p class="ck-hint">Tick steps off as you go, or use <b>Focus mode</b> for one step at a time<span class="ck-keys"> (press <b>F</b>, then <b>Esc</b> to leave)</span>. <b>Undo</b><span class="ck-keys"> (or <b>U</b>)</span> takes back your last tick. Saved on this device only.</p>
     </div>
     <div class="checklist" id="rChecklist"></div>
     <div class="note as-written" id="rBody" hidden></div>
@@ -1033,6 +1045,10 @@
       <button class="btn" type="button" id="fxBack" aria-label="Previous step">
         <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M15 18l-6-6 6-6"/></svg>
         Back
+      </button>
+      <button class="btn fx-undo" type="button" id="fxUndo" aria-label="Undo" aria-keyshortcuts="U" title="Undo the last tick (press U)" disabled>
+        <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M9 14 4 9l5-5"/><path d="M4 9h10.5a5.5 5.5 0 0 1 0 11H11"/></svg>
+        <span>Undo</span>
       </button>
       <button class="btn fx-go" type="button" id="fxGo"></button>
     </div>
@@ -2774,11 +2790,33 @@
     host.dataset.rid = r.id;
     updateCount();
   }
+  // Undo: per recipe, the changes made since the page was opened, newest last. Each is a list of
+  // [itemKey, wasTicked]: one item for a tick or untick, every ticked item for a Reset.
+  const undoStacks = new Map();
+  const undoStack = () => { const id = $("#rChecklist").dataset.rid; if (!undoStacks.has(id)) undoStacks.set(id, []); return undoStacks.get(id); };
+  function undoTick() {
+    const host = $("#rChecklist"), change = undoStack().pop();
+    if (!change) return;
+    const id = host.dataset.rid, o = loadChecks(id), was = new Map(change);
+    const boxes = [...host.querySelectorAll("input[data-k]")].filter((cb) => was.has(cb.dataset.k));
+    boxes.forEach((cb) => { cb.checked = was.get(cb.dataset.k); if (cb.checked) o[cb.dataset.k] = 1; else delete o[cb.dataset.k]; });
+    saveChecks(id, o); updateCount();
+    if (focusDialog.open) {
+      // go back to the step that changed; undoing a Reset goes to the first unticked one
+      fxIdx = boxes.length === 1 ? fxSteps.findIndex((s) => s.cb === boxes[0]) : firstOpenStep();
+      renderFocus();
+      if ($("#fxUndo").disabled) $("#fxGo").focus();
+    } else if (boxes.length === 1) {
+      const item = boxes[0].closest(".ck-item"), b = item.getBoundingClientRect();
+      if (b.top < 0 || b.bottom > innerHeight) item.scrollIntoView({ block: "center" }); // show what changed
+    }
+  }
   function updateCount() {
     const host = $("#rChecklist"), boxes = host.querySelectorAll("input[data-k]"), done = host.querySelectorAll("input[data-k]:checked").length;
     $("#ckCount").textContent = boxes.length ? `${done} of ${boxes.length} done` : "";
     $("#ckBar").style.width = boxes.length ? `${(done / boxes.length) * 100}%` : "0";
     $("#ckReset").disabled = !done;
+    $("#ckUndo").disabled = $("#fxUndo").disabled = !undoStack().length;
     $("#ckFocus").style.display = boxes.length ? "" : "none";
     host.querySelectorAll(".ck-stage").forEach((st) => { const b = st.querySelectorAll("input[data-k]"); st.classList.toggle("all-done", b.length > 0 && [...b].every((x) => x.checked)); });
   }
@@ -2786,19 +2824,23 @@
     const cb = e.target.closest("input[data-k]"); if (!cb) return;
     const id = $("#rChecklist").dataset.rid, o = loadChecks(id);
     if (cb.checked) o[cb.dataset.k] = 1; else delete o[cb.dataset.k];
+    undoStack().push([[cb.dataset.k, !cb.checked]]);
     saveChecks(id, o); updateCount(); celebrateTick(cb);
   });
   $("#ckReset").addEventListener("click", () => {
     const host = $("#rChecklist");
+    undoStack().push([...host.querySelectorAll("input[data-k]:checked")].map((cb) => [cb.dataset.k, true]));
     saveChecks(host.dataset.rid, {});
     host.querySelectorAll("input[data-k]").forEach((cb) => { cb.checked = false; });
     updateCount();
   });
+  $("#ckUndo").addEventListener("click", undoTick);
   // another tab of the same browser ticked something on this recipe: mirror it
   addEventListener("storage", (e) => {
     const host = $("#rChecklist");
     if (!e.key || e.key !== CK_PREFIX + host.dataset.rid) return;
     const o = loadChecks(host.dataset.rid);
+    undoStack().length = 0; // the history here no longer matches what's on screen
     host.querySelectorAll("input[data-k]").forEach((cb) => { cb.checked = !!o[cb.dataset.k]; });
     updateCount();
     if (focusDialog.open) renderFocus();
@@ -2849,12 +2891,12 @@
     renderFocus();
   }
   function fxBack() { if (fxIdx > 0) { fxIdx = Math.min(fxIdx, fxSteps.length) - 1; renderFocus(); } }
+  const firstOpenStep = () => { const i = fxSteps.findIndex((s) => !s.cb.checked); return i < 0 ? fxSteps.length : i; };
   async function openFocus() {
     fxSteps = collectSteps();
     if (!fxSteps.length) return;
     // start at the first unticked step, or the end card when everything is ticked
-    const open = fxSteps.findIndex((s) => !s.cb.checked);
-    fxIdx = open < 0 ? fxSteps.length : open;
+    fxIdx = firstOpenStep();
     $("#fxTitle").innerHTML = $("#rTitle").innerHTML;
     renderFocus();
     focusDialog.showModal();
@@ -2865,6 +2907,7 @@
   $("#ckFocus").addEventListener("click", openFocus);
   $("#fxGo").addEventListener("click", fxAdvance);
   $("#fxBack").addEventListener("click", fxBack);
+  $("#fxUndo").addEventListener("click", undoTick);
   $("#fxClose").addEventListener("click", () => focusDialog.close());
   $("#fxStage").addEventListener("click", (e) => { if (e.target.closest("#fxCard")) fxAdvance(); });
   focusDialog.addEventListener("keydown", (e) => {
@@ -2999,11 +3042,14 @@
   }
 
   document.addEventListener("keydown", (e) => {
-    if (!document.body.classList.contains("viewing") || shareDialog.open || focusDialog.open) return;
+    if (!document.body.classList.contains("viewing") || shareDialog.open) return;
     if (e.repeat) return; // holding Esc to leave Focus mode shouldn't also leave the recipe
+    // plain letters only: Cmd/Ctrl+F stays the browser's Find, and typing in a field is just typing
+    const letter = !e.metaKey && !e.ctrlKey && !e.altKey && !e.target.closest("input:not([type=checkbox]), textarea, select, [contenteditable]") ? e.key.toLowerCase() : "";
+    if (letter === "u") { e.preventDefault(); undoTick(); return; } // on the recipe and in Focus mode
+    if (focusDialog.open) return;
     if (e.key === "Escape") location.hash = "";
-    // F opens Focus mode (Esc closes it, built into <dialog>); Cmd/Ctrl+F stays the browser's Find
-    if (e.key.toLowerCase() === "f" && !e.metaKey && !e.ctrlKey && !e.altKey && !e.target.closest("input:not([type=checkbox]), textarea, select, [contenteditable]")) { e.preventDefault(); openFocus(); }
+    if (letter === "f") { e.preventDefault(); openFocus(); } // Esc closes it, built into <dialog>
   });
 
   /* ---------- Share ----------
