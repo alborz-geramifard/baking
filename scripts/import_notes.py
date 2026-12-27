@@ -342,7 +342,7 @@ def from_dir(spec):
     return recipes
 
 
-KEPT_FIELDS = ("description", "size", "layers", "drawing", "credits", "glance", "instagram", "leadPhoto", "video")  # written by hand in recipes.js, not in the notes
+KEPT_FIELDS = ("description", "size", "layers", "drawing", "credits", "creditsIntro", "glance", "instagram", "leadPhoto", "video")  # written by hand in recipes.js, not in the notes
 
 
 def existing_recipes(out):

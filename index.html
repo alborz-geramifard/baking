@@ -1206,7 +1206,7 @@
     ? `<img class="${cls}" src="${esc(c.icon)}" alt="" onerror="this.style.visibility='hidden'">`
     : (cls === "credit-ico" ? `<span class="credit-ico none" aria-hidden="true">${esc(c.name[0])}</span>` : "");
   const GO_ICO = '<svg class="go" width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M7 17 17 7M8 7h9v9"/></svg>';
-  const creditsHTML = (r) => r.credits.length ? `<h2>With credit to</h2><p class="credit-why">This is my own interpretation. The original recipe is theirs.</p><ul>${r.credits.map((c) => {
+  const creditsHTML = (r) => r.credits.length ? `<h2>With credit to</h2><p class="credit-why">${esc(r.creditsIntro || "This is my own interpretation. The original recipe is theirs.")}</p><ul>${r.credits.map((c) => {
     const inner = `${creditIcon(c, "credit-ico")}<span><b>${esc(c.name)}</b>${c.note ? `<small data-url="${esc(c.url)}">${esc(c.note)}</small>` : ""}</span>`;
     return `<li>${c.url ? `<a class="credit" href="${esc(c.url)}" target="_blank" rel="noopener">${inner}${GO_ICO}</a>` : `<div class="credit">${inner}</div>`}</li>`;
   }).join("")}</ul>` : "";

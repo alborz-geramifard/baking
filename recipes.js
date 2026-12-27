@@ -1110,7 +1110,12 @@ window.RECIPES = [
       ],
       "kcal": 3560
     },
+    "creditsIntro": "This is my wife Nastaran's interpretation. The original sponge recipe is Cake Yousef's.",
     "credits": [
+      {
+        "name": "Nastaran",
+        "note": "My wife, who made this cake her own"
+      },
       {
         "name": "Cake Yousef",
         "url": "https://www.instagram.com/cakeyousef/",
