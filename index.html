@@ -2795,7 +2795,7 @@
   const undoStacks = new Map();
   const undoStack = () => { const id = $("#rChecklist").dataset.rid; if (!undoStacks.has(id)) undoStacks.set(id, []); return undoStacks.get(id); };
   function undoTick() {
-    const host = $("#rChecklist"), change = undoStack().pop();
+    const host = $("#rChecklist"), change = undoStack().pop() || (focusDialog.open && fxLastTicked());
     if (!change) return;
     const id = host.dataset.rid, o = loadChecks(id), was = new Map(change);
     const boxes = [...host.querySelectorAll("input[data-k]")].filter((cb) => was.has(cb.dataset.k));
@@ -2816,7 +2816,7 @@
     $("#ckCount").textContent = boxes.length ? `${done} of ${boxes.length} done` : "";
     $("#ckBar").style.width = boxes.length ? `${(done / boxes.length) * 100}%` : "0";
     $("#ckReset").disabled = !done;
-    $("#ckUndo").disabled = $("#fxUndo").disabled = !undoStack().length;
+    $("#ckUndo").disabled = !undoStack().length;
     $("#ckFocus").style.display = boxes.length ? "" : "none";
     host.querySelectorAll(".ck-stage").forEach((st) => { const b = st.querySelectorAll("input[data-k]"); st.classList.toggle("all-done", b.length > 0 && [...b].every((x) => x.checked)); });
   }
@@ -2859,7 +2859,14 @@
         of: stage ? stage.querySelectorAll("input[data-k]").length : 0, where: group ? group.innerHTML : "" };
     });
   }
+  // Ticks saved before the page was opened have no undo history. In Focus mode the steps go in order, so Undo
+  // then unticks the step on screen, or the nearest ticked one before it.
+  function fxLastTicked() {
+    const s = fxSteps.slice(0, fxIdx + 1).findLast((x) => x.cb.checked);
+    return s && [[s.cb.dataset.k, false]];
+  }
   function renderFocus() {
+    $("#fxUndo").disabled = !undoStack().length && !fxLastTicked();
     const n = fxSteps.length, done = fxSteps.filter((s) => s.cb.checked).length, stage = $("#fxStage");
     $("#fxCount").textContent = `${done} of ${n} done`;
     $("#fxBar").style.width = `${n ? (done / n) * 100 : 0}%`;
