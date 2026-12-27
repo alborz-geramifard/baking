@@ -75,6 +75,13 @@ def _b(t):  # bold amount inside a 20px ginger-cookies step, like the note's own
     return f'</span><b>{_G}{t}</span></b>{_G}'
 
 
+_O = '<span style="font-size: 20px">'  # the Orange Mocha note's step text
+
+
+def _o(t):  # bold text in the same note
+    return f"<b>{_O}{t}</span></b>"
+
+
 STEP_AMOUNTS = {
     "Banana Cake": [
         ("200 g ,mashed banana (2 medium)", "200 g mashed banana (2 medium)"),
@@ -106,6 +113,18 @@ STEP_AMOUNTS = {
         # the syrup's water and sugar are one step's ingredients, not steps of their own
         ('<span style="font-size: 22px">Heat and dissolve:</span></li>\n<li><b><span style="font-size: 22px">120 g (1/2 cup) water</span></b><span style="font-size: 22px"><br></span></li>\n<li><b><span style="font-size: 22px">2 tbsp sugar</span></b><span style="font-size: 22px">then add </span>',
          '<span style="font-size: 22px">Heat and dissolve:</span></li>\n<ul>\n<li><b><span style="font-size: 22px">120 g (1/2 cup) water</span></b></li>\n<li><b><span style="font-size: 22px">2 tbsp sugar</span></b></li>\n</ul>\n<li><span style="font-size: 22px">Then add </span>'),
+    ],
+    "Orange Mocha Hazelnut Mousse Cake (8-inch, 7 Layers)": [
+        # The ganache goes over the frozen, unmolded cake, so it drips down the sides.
+        (f'{_O}Refrigerate for at least </span>{_o("6 hours")}{_O}, preferably overnight, or freeze for </span>{_o("30-45 minutes")}{_O} until fully firm.',
+         f'{_O}Freeze for at least </span>{_o("6 hours")}{_O}, preferably overnight, until frozen solid.'),
+        (f"<li>{_O}Pour the ganache evenly over the chilled cake and smooth the surface.</span></li>",
+         f"<li>{_O}Take the cake out of the freezer only when the ganache is ready. Remove the ring, peel off the acetate and set the cake on a wire rack over a tray.</span></li>\n"
+         f"<li>{_O}Spoon a little ganache over the edge as a test drip. If it runs straight to the bottom, let the ganache cool a few minutes more; if it barely moves, warm it slightly.</span></li>\n"
+         f"<li>{_O}Spoon ganache around the top edge, nudging it over in places so it drips down the sides and the layers still show. Pour the rest in the center and smooth the top right away: it sets within minutes on the frozen cake.</span></li>"),
+        (f'<li>{_O}Refrigerate for at least </span>{_o("1 hour")}{_O} before unmolding.</span></li>\n', ""),
+        (f"{_O}Garnish with additional", f"{_O}Before the ganache sets, garnish with additional"),
+        (f"{_O}Refrigerate overnight before serving.", f"{_O}Refrigerate overnight to thaw before serving."),
     ],
     "Walnute Sponge Coffee Cake": [
         ("Add coffee mixture + vanilla and mix", "Add coffee mixture + 5 g (1 tsp) vanilla and mix"),
