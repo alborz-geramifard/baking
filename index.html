@@ -2805,7 +2805,7 @@
 
   /* ---------- Focus mode ----------
      Shows one step at a time, full screen. Tapping the step (or "Done") ticks that step's box in the
-     checklist (so it's saved like any other tick) and slides straight on to the next unticked step. */
+     checklist (so it's saved like any other tick) and moves on to the step right after it, ticked or not. */
   const focusDialog = $("#focusDialog");
   let fxSteps = [], fxIdx = 0, wakeLock = null;
   const fxStrip = (html) => { const d = inertDiv(); d.innerHTML = html; d.querySelectorAll("ul").forEach((u) => u.remove()); return d.textContent.trim(); };
@@ -2816,45 +2816,44 @@
         of: stage ? stage.querySelectorAll("input[data-k]").length : 0, where: group ? group.innerHTML : "" };
     });
   }
-  // the first unticked step after `from` (wrapping round), or fxSteps.length when everything is ticked
-  function nextOpen(from) {
-    for (let k = 1; k <= fxSteps.length; k++) { const j = (from + k) % fxSteps.length; if (!fxSteps[j].cb.checked) return j; }
-    return fxSteps.length;
-  }
   function renderFocus() {
     const n = fxSteps.length, done = fxSteps.filter((s) => s.cb.checked).length, stage = $("#fxStage");
     $("#fxCount").textContent = `${done} of ${n} done`;
     $("#fxBar").style.width = `${n ? (done / n) * 100 : 0}%`;
     if (fxIdx >= n) {
-      stage.innerHTML = `<div class="fx-card fx-done"><div class="big" aria-hidden="true">🎉</div><h2>All steps done!</h2><p>Enjoy your bake. Your ticks are saved on the recipe page.</p></div>`;
+      const left = n - done;
+      stage.innerHTML = left
+        ? `<div class="fx-card fx-done"><h2>That was the last step</h2><p>${left} ${left === 1 ? "step isn't" : "steps aren't"} ticked yet. Your ticks are saved on the recipe page.</p></div>`
+        : `<div class="fx-card fx-done"><div class="big" aria-hidden="true">🎉</div><h2>All steps done!</h2><p>Enjoy your bake. Your ticks are saved on the recipe page.</p></div>`;
       $("#fxNext").textContent = "";
       $("#fxGo").textContent = "Back to the recipe";
       $("#fxBack").disabled = n === 0;
       return;
     }
-    const s = fxSteps[fxIdx], last = nextOpen(fxIdx) === n;
+    const s = fxSteps[fxIdx], up = fxSteps[fxIdx + 1]; // the very next step, even if it's already ticked
     stage.innerHTML = `<button type="button" class="fx-card${s.cb.checked ? " done" : ""}" id="fxCard">
       <p class="fx-where">${s.where}${s.num ? `<span>${s.where ? "· " : ""}Step ${s.num}${s.of > 1 ? ` of ${s.of}` : ""}</span>` : ""}<span class="fx-badge">✓ done</span></p>
       <div class="fx-txt">${s.html}</div>
       <p class="fx-tap">${s.cb.checked ? "Already ticked. Tap to move on." : "Tap here when this step is done."}</p></button>`;
     stage.querySelectorAll("a").forEach((a) => a.addEventListener("click", (e) => e.stopPropagation()));
-    const up = fxSteps.findIndex((t, j) => j > fxIdx && !t.cb.checked);
-    $("#fxNext").innerHTML = up >= 0 ? `<b>Up next:</b> ${esc(fxStrip(fxSteps[up].html))}` : "";
-    $("#fxGo").textContent = s.cb.checked ? "Next step →" : last ? "Done, finish ✓" : "Done, next step →";
+    $("#fxNext").innerHTML = up ? `<b>Up next:</b> ${esc(fxStrip(up.html))}` : "";
+    $("#fxGo").textContent = s.cb.checked ? (up ? "Next step →" : "Finish →") : up ? "Done, next step →" : "Done, finish ✓";
     $("#fxBack").disabled = fxIdx === 0;
   }
   function fxAdvance() {
     if (fxIdx >= fxSteps.length) { focusDialog.close(); return; }
     const s = fxSteps[fxIdx];
     if (!s.cb.checked) { s.cb.checked = true; s.cb.dispatchEvent(new Event("change", { bubbles: true })); }
-    fxIdx = nextOpen(fxIdx);
+    fxIdx++;
     renderFocus();
   }
   function fxBack() { if (fxIdx > 0) { fxIdx = Math.min(fxIdx, fxSteps.length) - 1; renderFocus(); } }
   async function openFocus() {
     fxSteps = collectSteps();
     if (!fxSteps.length) return;
-    fxIdx = fxSteps[0].cb.checked ? nextOpen(0) : 0;
+    // start at the first unticked step, or the end card when everything is ticked
+    const open = fxSteps.findIndex((s) => !s.cb.checked);
+    fxIdx = open < 0 ? fxSteps.length : open;
     $("#fxTitle").innerHTML = $("#rTitle").innerHTML;
     renderFocus();
     focusDialog.showModal();
