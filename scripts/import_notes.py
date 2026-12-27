@@ -124,7 +124,9 @@ STEP_AMOUNTS = {
          f"<li>{_O}Spoon ganache around the top edge, nudging it over in places so it drips down the sides and the layers still show. Pour the rest in the center and smooth the top right away: it sets within minutes on the frozen cake.</span></li>"),
         (f'<li>{_O}Refrigerate for at least </span>{_o("1 hour")}{_O} before unmolding.</span></li>\n', ""),
         (f"{_O}Garnish with additional", f"{_O}Before the ganache sets, garnish with additional"),
-        (f"{_O}Refrigerate overnight before serving.", f"{_O}Refrigerate overnight to thaw before serving."),
+        (f"{_O}Refrigerate overnight before serving.", f"{_O}Refrigerate overnight to thaw."),
+        (f'{_o("24 hours")}{_O}.</span></li>\n',
+         f'{_o("24 hours")}{_O}.</span></li>\n<li>{_O}Take the cake out of the fridge </span>{_o("4 hours")}{_O} before serving.</span></li>\n'),
     ],
     "Walnute Sponge Coffee Cake": [
         ("Add coffee mixture + vanilla and mix", "Add coffee mixture + 5 g (1 tsp) vanilla and mix"),
