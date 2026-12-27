@@ -98,6 +98,7 @@ RECIPES = {
         ("sugar", 175), ("flour", 225), ("milk", 75), ("baking powder", 5), ("vanilla", 5),
         # coffee cream
         ("heavy cream", 400), ("powdered sugar", 50), ("instant coffee", 4 * TSP_COFFEE), ("vanilla", TSP_VANILLA),
+        ("banana", 200), ("walnuts", 80),
         ("cocoa", 2)],  # a dusting
     "entreme-mold-cake": [
         ("instant coffee", 3.5 * TSP_COFFEE), ("butter", 39), ("brown sugar", 35), ("sugar", 45), ("egg", 38),

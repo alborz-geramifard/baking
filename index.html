@@ -489,7 +489,7 @@
 
   /* The Farsi half of a bilingual name, e.g. "Walnut Cookies (شیرینی گردویی)". */
   .fa { font-family: "Vazirmatn", "Noto Naskh Arabic", "Geeza Pro", Tahoma, sans-serif; font-style: normal; font-weight: inherit; letter-spacing: 0; font-size: .92em; }
-  .fa-paren { white-space: nowrap; }
+  .fa-paren { display: inline-block; max-width: 100%; } /* moves to its own line whole; only a name too long for one line wraps */
   /* ---------- Comments (giscus: GitHub Discussions, one thread per recipe) ---------- */
   .comments { max-width: 760px; margin: 0 auto 40px; padding: 0 4px; }
   .comments h2 { font-family: var(--serif); font-weight: 500; font-size: 30px; margin: 0 0 4px; }
@@ -1053,7 +1053,7 @@
     ["Walnut Persian Cookie", { en: "Walnut Cookies", fa: "شیرینی گردویی" }],
     ["Shirini Nargili Irani (Persian Coconut Cookies)", { en: "Coconut Cookies", fa: "شیرینی نارگیلی" }],
     ["Danish Pastry", { en: "Danish Pastry", fa: "شیرینی دانمارکی" }],
-    ["Sponge Cake", { en: "Sponge Cake", fa: "کیک اسفنجی" }],
+    ["Coffee Banana Walnut Sponge Cake", { en: "Coffee Banana Walnut Sponge Cake", fa: "کیک اسفنجی قهوه، موز و گردو" }],
   ].map(([t, v]) => [titleKey(t), v]));
   const RECIPES = (window.RECIPES || [])
     .filter((r) => !HIDDEN.has(titleKey(r.title)))
