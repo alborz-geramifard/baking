@@ -76,6 +76,9 @@ def _b(t):  # bold amount inside a 20px ginger-cookies step, like the note's own
 
 
 STEP_AMOUNTS = {
+    "Banana Cake": [
+        ("200 g ,mashed banana (2 medium)", "200 g mashed banana (2 medium)"),
+    ],
     "Ginger Cookies": [
         (f"{_G}Mix the softened butter and brown sugar until",
          f"{_G}Mix {_b('1½ sticks (170 g)')} softened butter and {_b('¾ cup (230 g)')} brown sugar until"),
@@ -100,6 +103,9 @@ STEP_AMOUNTS = {
     "Walnut–Raisin Bundt Cake": [
         (">toasted walnuts<", ">100 g toasted walnuts<"),
         (">soaked raisins. Pat dry<", ">100 g soaked raisins. Pat dry<"),
+        # the syrup's water and sugar are one step's ingredients, not steps of their own
+        ('<span style="font-size: 22px">Heat and dissolve:</span></li>\n<li><b><span style="font-size: 22px">120 g (1/2 cup) water</span></b><span style="font-size: 22px"><br></span></li>\n<li><b><span style="font-size: 22px">2 tbsp sugar</span></b><span style="font-size: 22px">then add </span>',
+         '<span style="font-size: 22px">Heat and dissolve:</span></li>\n<ul>\n<li><b><span style="font-size: 22px">120 g (1/2 cup) water</span></b></li>\n<li><b><span style="font-size: 22px">2 tbsp sugar</span></b></li>\n</ul>\n<li><span style="font-size: 22px">Then add </span>'),
     ],
     "Walnute Sponge Coffee Cake": [
         ("Add coffee mixture + vanilla and mix", "Add coffee mixture + 5 g (1 tsp) vanilla and mix"),
