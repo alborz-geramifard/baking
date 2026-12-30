@@ -369,7 +369,7 @@ def from_dir(spec):
     return recipes
 
 
-KEPT_FIELDS = ("description", "size", "layers", "drawing", "credits", "creditsIntro", "glance", "instagram", "leadPhoto", "video")  # written by hand in recipes.js, not in the notes
+KEPT_FIELDS = ("section", "description", "size", "layers", "drawing", "credits", "creditsIntro", "glance", "instagram", "leadPhoto", "video")  # written by hand in recipes.js, not in the notes
 
 
 def existing_recipes(out):
@@ -520,7 +520,8 @@ def write(recipes, out):
                    "// (add \"leadPhoto\": \"note\" to keep the note's own picture in front).\n"
                    "// Add \"video\" for a video of the recipe: {\"url\", \"by\", \"date\", \"poster\" (a file in images/videos/)}.\n"
                    "// A recipe with \"manual\": true is written by hand (no note) and kept as it is when the script is re-run.\n"
-                   "// descriptions, sizes, layers, drawings, credits, glance, instagram, leadPhoto and video are kept when the script is re-run.\n"
+                   "// Add \"section\": \"savory\" to put a recipe in the Savory section, under the bakes.\n"
+                   "// sections, descriptions, sizes, layers, drawings, credits, glance, instagram, leadPhoto and video are kept when the script is re-run.\n"
                    "window.RECIPES = " + json.dumps(data, ensure_ascii=False, indent=2) + ";\n",
                    encoding="utf-8")
     print(f"Wrote {len(data)} recipes to {out}")

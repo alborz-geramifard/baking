@@ -16,7 +16,8 @@
 // (add "leadPhoto": "note" to keep the note's own picture in front).
 // Add "video" for a video of the recipe: {"url", "by", "date", "poster" (a file in images/videos/)}.
 // A recipe with "manual": true is written by hand (no note) and kept as it is when the script is re-run.
-// descriptions, sizes, layers, drawings, credits, glance, instagram, leadPhoto and video are kept when the script is re-run.
+// Add "section": "savory" to put a recipe in the Savory section, under the bakes.
+// sections, descriptions, sizes, layers, drawings, credits, glance, instagram, leadPhoto and video are kept when the script is re-run.
 window.RECIPES = [
   {
     "id": "banana-bread",
@@ -1355,5 +1356,49 @@ window.RECIPES = [
         ]
       }
     ]
+  },
+  {
+    "id": "smoked-tri-tip",
+    "title": "Smoked Tri-Tip",
+    "section": "savory",
+    "manual": true,
+    "size": "4 lb",
+    "description": "Smoked low and slow over oak on the Traeger, then seared hot for a dark crust and finished with garlic-rosemary butter.",
+    "glance": {
+      "ingredients": 14,
+      "hands": 45,
+      "cook": [
+        [
+          "Smoke at 225°F (2–3 hours)",
+          150
+        ],
+        [
+          "Sear, 3 min per side",
+          6
+        ]
+      ],
+      "wait": [
+        [
+          "Season in the fridge (2–4 hours)",
+          180
+        ],
+        [
+          "Take the chill off",
+          30
+        ],
+        [
+          "Heat the grill to 500°F",
+          15
+        ],
+        [
+          "Rest (10–15 min)",
+          13
+        ]
+      ],
+      "kcal": 3975
+    },
+    "body": "<div><b><h1>Ingredients</h1></b></div>\n<div><b><h2>Tri-Tip</h2></b></div>\n<ul>\n<li>4 lb (1.8 kg) beef tri-tip</li>\n</ul>\n<div><b><h2>Orange-Herb Rub</h2></b></div>\n<ul>\n<li>3 tbsp (40 g) olive oil</li>\n<li>1 tbsp (6 g) fresh orange zest</li>\n<li>1 tbsp (9 g) kosher salt (Diamond Crystal; use 2 tsp if Morton)</li>\n<li>1 tbsp (7 g) freshly ground black pepper</li>\n<li>1 tbsp (9 g) garlic powder</li>\n<li>2 tsp (5 g) onion powder</li>\n<li>2 tsp (5 g) smoked paprika</li>\n<li>2 tsp (2 g) dried rosemary</li>\n<li>½ tsp cayenne pepper (optional)</li>\n</ul>\n<div><b><h2>Garlic-Rosemary Butter</h2></b></div>\n<ul>\n<li>3 tbsp (42 g) unsalted butter</li>\n<li>3 cloves (9 g) garlic, minced</li>\n<li>1 tsp fresh rosemary, finely chopped</li>\n<li>½ tsp freshly ground black pepper</li>\n<li>1 tsp fresh thyme (optional)</li>\n</ul>\n<div><br></div>\n<div><b><h2>Rub the Tri-Tip</h2></b></div>\n<ol>\n<li>Trim the fat cap to about <b>¼ inch</b> and pat the <b>4 lb tri-tip</b> dry with paper towels.</li>\n<li>Grate the orange with a Microplane: only the colored outer peel, as the white pith is bitter.</li>\n<li>Mix the rub:\n<ul>\n<li><b>3 tbsp</b> olive oil</li>\n<li><b>1 tbsp</b> orange zest</li>\n<li><b>1 tbsp</b> kosher salt</li>\n<li><b>1 tbsp</b> black pepper</li>\n<li><b>1 tbsp</b> garlic powder</li>\n<li><b>2 tsp</b> onion powder</li>\n<li><b>2 tsp</b> smoked paprika</li>\n<li><b>2 tsp</b> dried rosemary</li>\n<li><b>½ tsp</b> cayenne pepper (optional)</li>\n</ul>\n</li>\n<li>Rub it all over the meat, including the sides.</li>\n<li>Refrigerate uncovered for <b>2–4 hours</b>, or up to 24 hours for juicier meat. Short on time? Cook it right away.</li>\n<li>Take the meat out of the fridge about <b>30 minutes</b> before cooking.</li>\n</ol>\n<div><b><h2>Smoke at 225°F</h2></b></div>\n<ol>\n<li>Fill the Traeger hopper with <b>oak pellets</b> (hickory or pecan also work) and start it with no meat inside.</li>\n<li>Set it to <b>225°F</b> and wait <b>10–15 minutes</b>, until the temperature is steady and the thick white startup smoke has cleared: that smoke tastes bitter.</li>\n<li>Place the tri-tip directly on the grate, <b>fat side down</b> and unwrapped. The heat comes from below, so the fat shields the meat.</li>\n<li>Insert the temperature probe into the thickest part. Turn on Super Smoke if your Traeger has it.</li>\n<li>Close the lid and smoke until the inside reaches <b>135°F</b> for medium-well, about <b>2–3 hours</b>. Go by the probe, not the clock, and keep the lid closed.</li>\n</ol>\n<div><b><h2>Garlic-Rosemary Butter</h2></b></div>\n<ol>\n<li>While the meat smokes, melt <b>3 tbsp unsalted butter</b> in a small saucepan over low heat.</li>\n<li>Add the <b>3 minced garlic cloves</b>, <b>1 tsp chopped fresh rosemary</b>, <b>½ tsp black pepper</b> and <b>1 tsp thyme</b> (optional). Warm for <b>1–2 minutes</b> without browning the garlic, then set aside.</li>\n</ol>\n<div><b><h2>Sear at 450–500°F</h2></b></div>\n<ol>\n<li>Take the tri-tip off the grill, put it on a plate and tent it loosely with foil. Don't leave it inside while the grill heats up, or it will overcook.</li>\n<li>Turn the Traeger up to <b>500°F</b>, or its highest setting, and wait about <b>15 minutes</b> until it gets there.</li>\n<li>Take the foil off completely and put the meat back on the grate, fat side down. No butter yet: it would burn.</li>\n<li>Close the lid and sear for <b>3 minutes</b>. Flip, close the lid and sear for <b>3 more minutes</b>.</li>\n<li>Measure the temperature in a few different spots. If it is below <b>150°F</b>, keep going <b>1–2 minutes</b> at a time, flipping as needed.</li>\n</ol>\n<div><b><h2>Rest and Slice</h2></b></div>\n<ol>\n<li>Take the meat off at <b>150°F</b>, turn it fat side up and brush it all over with the garlic-rosemary butter.</li>\n<li>Tent it loosely with foil and rest for <b>10–15 minutes</b>. It should end up at <b>150–155°F</b>. Don't wrap it tightly: that keeps cooking it and softens the crust.</li>\n<li>Find the grain. Tri-tip has <b>two grain directions</b>, so cut the roast in two where the grain changes.</li>\n<li>Slice each piece thinly <b>against the grain</b> and pour the juices over the slices.</li>\n<li>Serve with grilled mushrooms, roasted potatoes and chimichurri.</li>\n</ol>\n<div><b><h2>Tips</h2></b></div>\n<ul>\n<li><b>Medium-rare:</b> stop smoking at 115–120°F, stop searing at 130°F, 135°F after resting.</li>\n<li><b>Medium:</b> stop smoking at 125–130°F, stop searing at 140°F, 145°F after resting.</li>\n<li><b>Medium-well (this recipe):</b> stop smoking at 135–140°F, stop searing at 150°F, 150–155°F after resting.</li>\n<li><b>Food safety:</b> the USDA recommends at least 145°F and a 3-minute rest for whole cuts of beef.</li>\n<li><b>Seared but still under temperature?</b> Brush with the butter, add 2 tbsp beef broth or water, wrap tightly in foil and finish in a 275°F oven until 150°F inside, about 15–30 minutes (check after 10). Then open the foil for 2–3 minutes, tent loosely and rest 10 more minutes.</li>\n<li><b>Raining, or no high heat?</b> Sear in a hot cast-iron skillet indoors.</li>\n<li><b>Worried about dryness?</b> Put a small oven-safe pan of hot water in the grill while it smokes. Leave the meat unwrapped.</li>\n<li><b>Citrus butter:</b> stir 1 tsp orange or lemon zest into the butter off the heat.</li>\n<li><b>Smaller tri-tip (2–3 lb):</b> use 2 tbsp olive oil, 2 tsp each salt, pepper and garlic powder, 1 tsp each onion powder, paprika and rosemary, and 2 tbsp butter. It smokes faster, about 60–90 minutes to 115–120°F.</li>\n</ul>\n",
+    "created": "2026-12-30",
+    "modified": "2026-12-30"
   }
 ];
