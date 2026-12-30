@@ -2062,6 +2062,9 @@
       // savory
       beef: S(`<path d="M5 22C4 13 12 7 21 8c9 .5 15 6 14 13-1 6-6 5-10 8-4 2.5-7 4-12 3-5-.8-7.5-5-8-10z" fill="#f6e6d2"/><path d="M8 21.5C8 14.5 14 10 21 10.5c7 .5 12 4.5 11.5 10-.8 4-5 4-9 6.5-3.5 2-6 3.5-10 2.5-3.5-.8-5.5-4-5.5-8z" fill="#c0503f"/>
         <path d="M13 17c2 1.5 4 1 6-1M22 15.500c2 1 4 1 6 0M13 24c2-1.5 4-1.5 6 0M22 22c1.5-1 3-1 5-.5" fill="none" stroke="#f6e6d2" stroke-width="1.5"/>`),
+      // a kiwi cut in half: fuzzy brown skin, green flesh, a ring of seeds around the pale core
+      kiwi: S(`<ellipse cx="14" cy="16" rx="9.5" ry="8" fill="#8a6239" transform="rotate(-20 14 16)"/>${shine("M8.5 14c.8-2 2-3 3.8-3.6")}<circle cx="24" cy="24" r="11.5" fill="#8a6239"/><circle cx="24" cy="24" r="9.8" fill="#8fbf3f" stroke-width="1"/><ellipse cx="24" cy="24" rx="3.4" ry="2.8" fill="#f1f3d0" stroke="none"/>
+        ${dots([0, 45, 90, 135, 180, 225, 270, 315].map((a) => [24 + 5.6 * Math.cos(a * Math.PI / 180), 24 + 5.6 * Math.sin(a * Math.PI / 180)]), "#2b2522", 1)}`),
       pepper: S(`<path d="M15 13h10l2 18a2 2 0 0 1-2 2H15a2 2 0 0 1-2-2z" fill="#7a4a2a"/><path d="M14 9.500c0-2 2.7-3 6-3s6 1 6 3L25 13H15z" fill="#a0592e"/><circle cx="20" cy="4.8" r="1.7" fill="#c4cad0"/>${shine("M16.5 17l-.8 11")}${dots([[7, 31], [9.5, 34], [32, 30], [34, 33.5], [30, 34.5]], "#2b2522", 1.3)}`),
       garlic: S(`<path d="M20 6c0 4 2 6 6 8.5 4.5 3 7 6.5 6 11.5-1 4.5-6 7-12 7S9 30.5 8 26c-1-5 1.5-8.5 6-11.5 4-2.5 6-4.5 6-8.500z" fill="#fbf5ea"/><path d="M20 12c-4 5-5.5 13-3 20.500M20 12c4 5 5.5 13 3 20.5" fill="none" stroke-opacity=".5"/><path d="M12 21c-.8 2-.8 4 0 6" fill="none" stroke="#b58ab0" stroke-width="1.6"/>`),
       garlicPowder: jar("#efe3c4", "#7f9b5f", `<path d="M20 19.500c0 1.5 3.5 2.5 3.5 5a3.5 2.3 0 0 1-7 0c0-2.5 3.5-3.5 3.5-5z" fill="#fbf5ea" stroke-width="1"/>`),
@@ -2071,7 +2074,7 @@
     });
     // first match wins, so specific names ("baking powder", "cocoa powder") come before general ones ("powder", "choc")
     return [
-      [/tri-?tip|beef|steak|brisket/, "beef"], [/garlic powder/, "garlicPowder"], [/garlic/, "garlic"], [/onion/, "onionPowder"], [/paprika|cayenne|chil[li]i?/, "paprika"], [/pepper/, "pepper"], [/rosemary|thyme/, "herb"],
+      [/tri-?tip|beef|steak|brisket/, "beef"], [/garlic powder/, "garlicPowder"], [/garlic/, "garlic"], [/onion/, "onionPowder"], [/paprika|cayenne|chil[li]i?/, "paprika"], [/pepper/, "pepper"], [/rosemary|thyme/, "herb"], [/kiwi/, "kiwi"],
       [/nutella/, "nutella"], [/biscoff (?:biscu|cookie)/, "biscoffBiscuit"], [/biscoff/, "biscoff"], [/oreo/, "oreo"], [/chip/, "chips"], [/dark choc|choc\w* dark/, "dark"],
       [/cocoa|cacao/, "cocoa"], [/choc/, "choc"], [/wafer/, "wafer"],
       [/crush|crumb/, "crumbs"], [/graham|gram cracker|cracker/, "graham"], [/biscu|cookie/, "biscuit"],
@@ -2137,7 +2140,7 @@
     let html = `<h2>At a glance</h2><div class="tiles" style="--cols:${cols}">${tiles.map((x, i) => `<div class="tile${x.includes("time-parts") ? " time" : ""}" style="--i:${i}">${x}</div>`).join("")}</div>`;
     // each bar wears its ingredient's own colour; first matching name wins, so specific names come before general ones
     const INGREDIENT_COLOURS = [
-      [/tri-?tip|beef|steak|brisket/, "#c0503f"], [/garlic|onion/, "#efe3c4"], [/paprika|cayenne/, "#b23a22"], [/pepper/, "#2b2522"], [/rosemary|thyme/, "#7f9b5f"],
+      [/tri-?tip|beef|steak|brisket/, "#c0503f"], [/garlic|onion/, "#efe3c4"], [/paprika|cayenne/, "#b23a22"], [/pepper/, "#2b2522"], [/rosemary|thyme/, "#7f9b5f"], [/kiwi/, "#8fbf3f"],
       [/dark choc|choc\w* dark/, "#3b2418"], [/nutella/, "#5a3524"], [/oreo/, "#2b2522"], [/choc|cocoa/, "#5b3522"],
       [/biscoff/, "#b8692e"], [/wafer/, "#e9c98f"], [/graham|gram cracker|biscu|cookie|cracker/, "#c99a5f"],
       [/coconut/, "#f1ece2"], [/walnut/, "#8a5a36"], [/nutmeg|cinnamon|ginger|clove|spice/, "#a0592e"], [/cardamom/, "#9bb35a"], [/hazelnut|almond|pecan|nut/, "#9c6a3e"],
