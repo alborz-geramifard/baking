@@ -9,8 +9,9 @@
 <!--
   Sign-in page for the published site. scripts/encrypt_site.mjs fills in
   PAYLOAD below with the whole site (index.html with recipes.js inlined),
-  gzipped and encrypted with AES-GCM under a key made from the username and
-  password. Only the right pair can decrypt it; nothing readable is published.
+  gzipped and encrypted with AES-GCM under a random key. PAYLOAD.keys holds that
+  key once per login, encrypted under a key made from the username and password.
+  Only a right pair can decrypt it; nothing readable is published.
 -->
 <style>
   :root {
@@ -93,9 +94,15 @@
   }
 
   // Throws if the key is wrong (AES-GCM checks it).
-  async function decrypt(rawKey) {
+  async function unseal(rawKey, box) {
     const key = await crypto.subtle.importKey("raw", rawKey, "AES-GCM", false, ["decrypt"]);
-    const gz = await crypto.subtle.decrypt({ name: "AES-GCM", iv: fromB64(PAYLOAD.iv) }, key, fromB64(PAYLOAD.data));
+    return crypto.subtle.decrypt({ name: "AES-GCM", iv: fromB64(box.iv) }, key, fromB64(box.data));
+  }
+
+  // Throws if the key belongs to none of the logins.
+  async function decrypt(rawKey) {
+    const siteKey = await Promise.any(PAYLOAD.keys.map(box => unseal(rawKey, box)));
+    const gz = await unseal(siteKey, PAYLOAD);
     const stream = new Blob([gz]).stream().pipeThrough(new DecompressionStream("gzip"));
     return new Response(stream).text();
   }

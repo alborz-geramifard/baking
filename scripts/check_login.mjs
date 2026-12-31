@@ -35,9 +35,14 @@ async function opens(username, password) {
   const salt = await crypto.subtle.digest("SHA-256", enc.encode("baking-with-alborz/v1/" + user));
   const base = await crypto.subtle.importKey("raw", enc.encode(user + "\u0000" + password), "PBKDF2", false, ["deriveBits"]);
   const raw = await crypto.subtle.deriveBits({ name: "PBKDF2", hash: "SHA-256", salt, iterations: PAYLOAD.iterations }, base, 256);
-  const key = await crypto.subtle.importKey("raw", raw, "AES-GCM", false, ["decrypt"]);
+  const unseal = async (rawKey, box) => {
+    const key = await crypto.subtle.importKey("raw", rawKey, "AES-GCM", false, ["decrypt"]);
+    return crypto.subtle.decrypt({ name: "AES-GCM", iv: Buffer.from(box.iv, "base64") }, key, Buffer.from(box.data, "base64"));
+  };
   try {
-    const gz = await crypto.subtle.decrypt({ name: "AES-GCM", iv: Buffer.from(PAYLOAD.iv, "base64") }, key, Buffer.from(PAYLOAD.data, "base64"));
+    // Any of the site's logins will do.
+    const siteKey = await Promise.any(PAYLOAD.keys.map(box => unseal(raw, box)));
+    const gz = await unseal(siteKey, PAYLOAD);
     gunzipSync(Buffer.from(gz));
     return true;
   } catch { return false; }
@@ -89,6 +94,7 @@ for (const [label, fu, fp] of variants) {
     console.log(`✗ Not as typed, but it opens with ${label}.`);
     console.log("  Set the secret again with exactly what you want to type, then redeploy:");
     console.log("  gh secret set SITE_USERNAME && gh secret set SITE_PASSWORD && gh workflow run pages.yml");
+    console.log("  (for the second login: SITE_USERNAME_2 and SITE_PASSWORD_2)");
     process.exit(1);
   }
 }
@@ -96,4 +102,5 @@ console.log("✗ That pair doesn't open the site, nor any of the usual near-miss
 console.log("  Most likely a typo when the secret was set (gh's prompt hides what you type).");
 console.log("  Set both again, then redeploy:");
 console.log("  gh secret set SITE_USERNAME && gh secret set SITE_PASSWORD && gh workflow run pages.yml");
+console.log("  (for the second login: SITE_USERNAME_2 and SITE_PASSWORD_2)");
 process.exit(1);
