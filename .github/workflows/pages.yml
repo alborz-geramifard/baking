@@ -22,7 +22,8 @@ env:
   #              only the username and password in the repo secrets
   #              SITE_USERNAME and SITE_PASSWORD open them. If either secret
   #              is missing, the "back soon" page is published instead.
-  #              SITE_USERNAME_2 and SITE_PASSWORD_2 are an optional second login.
+  #              SITE_USERNAME_2 and SITE_PASSWORD_2 are an optional second login,
+  #              which sees only the recipes listed in SITE_RECIPES_2 below.
   #   "public" - the recipes are published as they are, for anyone.
   #   "closed" - only closed.html is published.
   SITE_ACCESS: "login"
@@ -56,9 +57,12 @@ jobs:
         env:
           SITE_USERNAME: ${{ secrets.SITE_USERNAME }}
           SITE_PASSWORD: ${{ secrets.SITE_PASSWORD }}
-          # Optional second login. For a third, add the same two lines with _3.
+          # Optional second login. For a third, add the same three lines with _3.
           SITE_USERNAME_2: ${{ secrets.SITE_USERNAME_2 }}
           SITE_PASSWORD_2: ${{ secrets.SITE_PASSWORD_2 }}
+          # The only recipes the second login sees (ids from recipes.js).
+          # Remove this line to show it every recipe.
+          SITE_RECIPES_2: danish-pastry walnut-persian-cookie
         run: |
           mkdir _site
           touch _site/.nojekyll

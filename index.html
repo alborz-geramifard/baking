@@ -452,7 +452,27 @@
   .recipe-view > footer { padding-top: 24px; }
 
   /* ---------- Share ---------- */
-  .share-fab { position: absolute; top: 18px; right: 24px; z-index: 2; }
+  .share-fab { position: absolute; top: 18px; right: 24px; z-index: 2; display: flex; gap: 10px; max-width: calc(100% - 48px); }
+  .share-fab .btn, .recipe-nav .btn { flex: none; } /* a long username shortens, the buttons don't */
+  .btn.logout[hidden] { display: none; }
+  /* Who is signed in: a gold-rimmed pill with a monogram seal. */
+  .user-pill {
+    --gold: linear-gradient(135deg, #b8863b, #f3dca0 32%, #c5944a 58%, #f0d592 80%, #a97a33);
+    display: inline-flex; align-items: center; gap: 9px; min-width: 0; padding: 3px 17px 3px 4px;
+    border: 1.5px solid transparent; border-radius: 999px; color: var(--ink);
+    background: linear-gradient(var(--paper), var(--paper)) padding-box, var(--gold) border-box;
+    box-shadow: 0 1px 2px rgba(90,60,20,.12), 0 4px 16px rgba(184,134,59,.2);
+  }
+  .user-pill[hidden] { display: none; }
+  .user-pill i {
+    flex: none; width: 29px; height: 29px; display: grid; place-items: center; border-radius: 50%;
+    background: var(--gold); color: #3f2a10; font: 600 15px/1 var(--serif);
+    box-shadow: inset 0 0 0 2px rgba(255,250,235,.55), inset 0 0 0 3px rgba(120,80,25,.35);
+  }
+  .user-pill bdi {
+    min-width: 0; max-width: 180px; overflow: hidden; text-overflow: ellipsis; white-space: nowrap;
+    font: italic 500 16px/1.4 var(--serif); letter-spacing: .02em;
+  }
   .btn.icon-only { padding: 9px; }
   .share-dialog {
     border: 0; padding: 0; border-radius: var(--radius); background: var(--paper); color: var(--ink);
@@ -697,12 +717,17 @@
     .banner-inner { padding-top: 68px; }
     .recipe-nav { padding: 14px 16px; }
     .recipe-nav .btn { padding: 8px 12px; gap: 6px; }
+    .recipe-nav button.btn, .signed-in .share-fab .btn { padding: 10px 12px; }
+    .recipe-nav button.btn span, .signed-in .share-fab .btn span { display: none; } /* just the icons, so the row fits a phone */
+    .recipe-nav .user-pill { padding: 3px; }
+    .recipe-nav .user-pill bdi { display: none; } /* just the monogram */
     .tiles { gap: 14px 10px; }
     .tile { gap: 9px; }
     .tile .viz { width: 40px; height: 40px; }
     .tile b { font-size: 17px; white-space: normal; }
   }
   .btn { white-space: nowrap; }
+  @media (max-width: 350px) { .recipe-nav .user-pill { display: none; } }
   @media print { .glance, .progress, .tip { display: none !important; } body::after { display: none; } }
   @media (max-width: 860px) {
     .banner-inner { grid-template-columns: 1fr; padding-top: 48px; }
@@ -897,10 +922,17 @@
     <div class="aurora" aria-hidden="true"><i></i><i></i><i></i></div>
     <div class="floaters" id="floaters" aria-hidden="true"></div>
     <div class="drip" id="drip" aria-hidden="true"></div>
-    <button class="btn share-fab" type="button" data-share aria-haspopup="dialog">
-      <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><circle cx="18" cy="5" r="3"/><circle cx="6" cy="12" r="3"/><circle cx="18" cy="19" r="3"/><path d="m8.6 13.5 6.8 4M15.4 6.5l-6.8 4"/></svg>
-      Share
-    </button>
+    <div class="share-fab">
+      <span class="user-pill" data-user hidden><i aria-hidden="true"></i><bdi></bdi></span>
+      <button class="btn" type="button" data-share aria-haspopup="dialog" aria-label="Share">
+        <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><circle cx="18" cy="5" r="3"/><circle cx="6" cy="12" r="3"/><circle cx="18" cy="19" r="3"/><path d="m8.6 13.5 6.8 4M15.4 6.5l-6.8 4"/></svg>
+        <span>Share</span>
+      </button>
+      <button class="btn logout" type="button" data-logout aria-label="Log out" hidden>
+        <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M9 21H5a2 2 0 0 1-2-2V5a2 2 0 0 1 2-2h4M16 17l5-5-5-5M21 12H9"/></svg>
+        <span>Log out</span>
+      </button>
+    </div>
     <div class="wrap banner-inner">
       <div>
         <figure class="baker">
@@ -951,14 +983,19 @@
         <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M15 18l-6-6 6-6"/></svg>
         All recipes
       </a>
-      <div style="display:flex;gap:10px">
-        <button class="btn" type="button" data-share aria-haspopup="dialog">
+      <div style="display:flex;gap:10px;min-width:0">
+        <span class="user-pill" data-user hidden><i aria-hidden="true"></i><bdi></bdi></span>
+        <button class="btn" type="button" data-share aria-haspopup="dialog" aria-label="Share">
           <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><circle cx="18" cy="5" r="3"/><circle cx="6" cy="12" r="3"/><circle cx="18" cy="19" r="3"/><path d="m8.6 13.5 6.8 4M15.4 6.5l-6.8 4"/></svg>
-          Share
+          <span>Share</span>
         </button>
-        <button class="btn" type="button" onclick="window.print()">
+        <button class="btn" type="button" onclick="window.print()" aria-label="Print">
           <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M6 9V2h12v7M6 18H4a2 2 0 0 1-2-2v-5a2 2 0 0 1 2-2h16a2 2 0 0 1 2 2v5a2 2 0 0 1-2 2h-2"/><rect x="6" y="14" width="12" height="8"/></svg>
-          Print
+          <span>Print</span>
+        </button>
+        <button class="btn logout" type="button" data-logout aria-label="Log out" hidden>
+          <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M9 21H5a2 2 0 0 1-2-2V5a2 2 0 0 1 2-2h4M16 17l5-5-5-5M21 12H9"/></svg>
+          <span>Log out</span>
         </button>
       </div>
     </div>
@@ -3238,6 +3275,26 @@
   }
 
   document.querySelectorAll("[data-share]").forEach((b) => b.addEventListener("click", openShare));
+  /* Username and Log out: only on the published site behind the sign-in page, which sets SIGNED_IN to the username.
+     login.html forgets the saved sign-in when opened with ?signout. */
+  if (window.SIGNED_IN) {
+    const user = String(window.SIGNED_IN);
+    document.body.classList.add("signed-in");
+    document.querySelectorAll("[data-user]").forEach((p) => {
+      p.querySelector("i").textContent = [...user][0].toUpperCase();
+      p.querySelector("bdi").textContent = user;
+      p.title = "Signed in as " + user;
+      p.hidden = false;
+    });
+    const logOut = () => location.replace(location.pathname + "?signout");
+    document.querySelectorAll("[data-logout]").forEach((b) => { b.hidden = false; b.addEventListener("click", logOut); });
+    // The browser's Back button can bring this page back from memory after logging out: ask to sign in again.
+    addEventListener("pageshow", (e) => {
+      if (!e.persisted) return;
+      try { if (localStorage.getItem("baking-site-key") || sessionStorage.getItem("baking-site-key")) return; } catch (err) {}
+      logOut();
+    });
+  }
   $("#shareClose").addEventListener("click", () => shareDialog.close());
   shareDialog.addEventListener("click", (e) => { if (e.target === shareDialog) shareDialog.close(); }); // click backdrop
   $("#shareGrid").addEventListener("click", (e) => {
