@@ -11,7 +11,8 @@
   PAYLOAD.sites below with the whole site (index.html with recipes.js inlined),
   gzipped and encrypted with AES-GCM under a random key, plus a cut-down copy
   under its own key for logins with a limited view. PAYLOAD.keys holds, once per
-  login, the key to its copy, encrypted under one made from username and password.
+  login, the key to its copy (and the username to show on the page), encrypted
+  under one made from username and password.
   Only a right pair can decrypt it; nothing readable is published.
 -->
 <style>
@@ -102,10 +103,12 @@
 
   // Throws if the key belongs to none of the logins.
   async function decrypt(rawKey) {
-    const [siteKey, site] = await Promise.any(PAYLOAD.keys.map(async box => [await unseal(rawKey, box), box.site]));
-    const gz = await unseal(siteKey, PAYLOAD.sites[site]);
+    const [opened, site] = await Promise.any(PAYLOAD.keys.map(async box => [await unseal(rawKey, box), box.site]));
+    const user = new TextDecoder().decode(opened.slice(32)).trim();
+    const gz = await unseal(opened.slice(0, 32), PAYLOAD.sites[site]);
     const stream = new Blob([gz]).stream().pipeThrough(new DecompressionStream("gzip"));
-    return new Response(stream).text();
+    const html = await new Response(stream).text();
+    return html.replace("/*USER*/null", () => JSON.stringify(user).replace(/</g, "\\u003c"));
   }
 
   function show(html) {

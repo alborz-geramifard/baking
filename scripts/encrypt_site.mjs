@@ -28,6 +28,7 @@ const outDir = process.argv[2];
 // a trailing line break (easy to save into a secret by accident, impossible to
 // type in the password box) is dropped.
 const readLogin = suffix => ({
+  name: (process.env["SITE_USERNAME" + suffix] || "").normalize("NFC").trim(), // as shown on the page
   username: (process.env["SITE_USERNAME" + suffix] || "").normalize("NFC").trim().toLowerCase(),
   password: (process.env["SITE_PASSWORD" + suffix] || "").normalize("NFC").replace(/[\r\n]+$/, ""),
   recipes: (process.env["SITE_RECIPES" + suffix] || "").split(/[\s,]+/).filter(Boolean),
@@ -51,8 +52,8 @@ const [index, recipes, login] = await Promise.all(
 const tag = '<script src="recipes.js"></script>';
 if (!index.includes(tag)) throw new Error(`index.html no longer contains ${tag}`);
 // Function replacer, so "$" in the recipes is never read as a pattern.
-// SIGNED_IN makes index.html show its Log out buttons.
-const buildSite = js => index.replace(tag, () => `<script>\nwindow.SIGNED_IN = true;\n${js.replace(/<\/(script)/gi, "<\\/$1")}\n</script>`);
+// SIGNED_IN makes index.html show who is signed in and Log out; login.html puts the username there.
+const buildSite = js => index.replace(tag, () => `<script>\nwindow.SIGNED_IN = /*USER*/null;\n${js.replace(/<\/(script)/gi, "<\\/$1")}\n</script>`);
 const sandbox = { window: {} };
 vm.runInNewContext(recipes, sandbox);
 // recipes.js cut down to the given ids. An unknown id stops the deploy (the site
@@ -87,7 +88,9 @@ for (const { recipes: ids } of logins) {
 }
 const keys = await Promise.all(logins.map(async login => {
   const { index, key } = views.get([...login.recipes].sort().join(" "));
-  return { site: index, ...await encrypt(await deriveKey(login), key) };
+  // The box holds the 32-byte key, then the username to show (padded, so its length isn't given away).
+  const box = Buffer.concat([key, Buffer.from(login.name.padEnd(64))]);
+  return { site: index, ...await encrypt(await deriveKey(login), box) };
 }));
 const payload = { iterations: ITERATIONS, keys, sites: [...views.values()].map(v => v.box) };
 const marker = "/*PAYLOAD*/null";

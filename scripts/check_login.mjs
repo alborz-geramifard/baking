@@ -41,8 +41,8 @@ async function opens(username, password) {
   };
   try {
     // Any of the site's logins will do.
-    const [siteKey, site] = await Promise.any(PAYLOAD.keys.map(async box => [await unseal(raw, box), box.site]));
-    const gz = await unseal(siteKey, PAYLOAD.sites[site]);
+    const [opened, site] = await Promise.any(PAYLOAD.keys.map(async box => [await unseal(raw, box), box.site]));
+    const gz = await unseal(opened.slice(0, 32), PAYLOAD.sites[site]);
     gunzipSync(Buffer.from(gz));
     return true;
   } catch { return false; }
