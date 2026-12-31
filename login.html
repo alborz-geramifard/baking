@@ -8,9 +8,10 @@
 <title>Baking with Alborz · sign in</title>
 <!--
   Sign-in page for the published site. scripts/encrypt_site.mjs fills in
-  PAYLOAD below with the whole site (index.html with recipes.js inlined),
-  gzipped and encrypted with AES-GCM under a random key. PAYLOAD.keys holds that
-  key once per login, encrypted under a key made from the username and password.
+  PAYLOAD.sites below with the whole site (index.html with recipes.js inlined),
+  gzipped and encrypted with AES-GCM under a random key, plus a cut-down copy
+  under its own key for logins with a limited view. PAYLOAD.keys holds, once per
+  login, the key to its copy, encrypted under one made from username and password.
   Only a right pair can decrypt it; nothing readable is published.
 -->
 <style>
@@ -101,8 +102,8 @@
 
   // Throws if the key belongs to none of the logins.
   async function decrypt(rawKey) {
-    const siteKey = await Promise.any(PAYLOAD.keys.map(box => unseal(rawKey, box)));
-    const gz = await unseal(siteKey, PAYLOAD);
+    const [siteKey, site] = await Promise.any(PAYLOAD.keys.map(async box => [await unseal(rawKey, box), box.site]));
+    const gz = await unseal(siteKey, PAYLOAD.sites[site]);
     const stream = new Blob([gz]).stream().pipeThrough(new DecompressionStream("gzip"));
     return new Response(stream).text();
   }
