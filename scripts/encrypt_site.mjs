@@ -51,7 +51,8 @@ const [index, recipes, login] = await Promise.all(
 const tag = '<script src="recipes.js"></script>';
 if (!index.includes(tag)) throw new Error(`index.html no longer contains ${tag}`);
 // Function replacer, so "$" in the recipes is never read as a pattern.
-const buildSite = js => index.replace(tag, () => `<script>\n${js.replace(/<\/(script)/gi, "<\\/$1")}\n</script>`);
+// SIGNED_IN makes index.html show its Log out buttons.
+const buildSite = js => index.replace(tag, () => `<script>\nwindow.SIGNED_IN = true;\n${js.replace(/<\/(script)/gi, "<\\/$1")}\n</script>`);
 const sandbox = { window: {} };
 vm.runInNewContext(recipes, sandbox);
 // recipes.js cut down to the given ids. An unknown id stops the deploy (the site
