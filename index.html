@@ -715,6 +715,7 @@
   }
   @media (max-width: 560px) {
     .wrap { padding: 0 16px; }
+    .wrap.recipe-hero { padding-bottom: 48px; } /* the At a glance panel overlaps the hero by about 27 px */
     .recipe-card { padding: 30px 22px 34px; border-radius: 18px; margin-left: 12px; margin-right: 12px; }
     .note { font-size: 17.5px; }
     .search { min-width: 0; flex: 1; }
@@ -793,7 +794,11 @@
   .drip .shine.dot { stroke-width: 3; opacity: .42; }
   .banner.dripping { border-bottom: 0; }
   .banner.dripping .banner-inner { padding-bottom: 150px; }
-  .banner.dripping + main .toolbar { margin-top: 2px; }
+  .banner.dripping + main > .toolbar { margin-top: 2px; }
+  #savory .toolbar { margin-top: 0; scroll-margin-top: 24px; }
+  button.stat { font: inherit; color: inherit; text-align: left; background: none; border: 0; padding: 0; cursor: pointer; }
+  button.stat span { text-decoration: underline; text-underline-offset: 3px; }
+  button.stat:focus-visible { outline: 2px solid var(--accent); outline-offset: 6px; border-radius: 6px; }
 
   /* --- banner depth: as it scrolls away the colour blobs lag behind and the content eases back --- */
   @supports (animation-timeline: view()) {
@@ -819,7 +824,7 @@
   /* --- section icon: a jelly jiggle every few seconds --- */
   .toolbar h2 .sec-ic svg, .recipe-card .label .sec-ic svg { transform-origin: 50% 92%; animation: jelly 6s ease-in-out infinite; }
   @keyframes jelly { 0%, 82%, 100% { transform: none; } 86% { transform: scale(1.16, .84); } 90% { transform: scale(.9, 1.12); } 94% { transform: scale(1.06, .95); } 97% { transform: scale(.98, 1.02); } }
-  #count { display: inline-block; }
+  #count, #savoryCount { display: inline-block; }
 
   /* --- buttons and fields: a lift on hover, a squish on press, the icon leans in --- */
   .btn { transition: border-color .2s, color .2s, transform .35s var(--spring), box-shadow .25s ease, filter .2s; }
@@ -929,6 +934,10 @@
       </div>
     </div>
     <section class="grid" id="grid" aria-live="polite"></section>
+    <div id="savory" hidden>
+      <div class="toolbar"><h2><i class="sec-ic" id="savoryIcon"></i>Savory <span id="savoryCount"></span></h2></div>
+      <section class="grid" id="savoryGrid" aria-live="polite"></section>
+    </div>
   </main>
   <footer><span class="sign"><img class="sign-avatar" src="images/thumbs/baker-portrait.webp" data-full="images/baker-portrait.webp" alt="Alborz" width="72" height="72" decoding="async" onerror="if (this.dataset.full) { this.src = this.dataset.full; delete this.dataset.full; } else this.replaceWith(this.alt)"></span>Baked with love <span class="slice" aria-hidden="true"></span> · <time id="indexDate"></time></footer>
 </div>
@@ -940,7 +949,7 @@
     <div class="wrap recipe-nav">
       <a class="btn" href="#">
         <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M15 18l-6-6 6-6"/></svg>
-        All bakes
+        All recipes
       </a>
       <div style="display:flex;gap:10px">
         <button class="btn" type="button" data-share aria-haspopup="dialog">
@@ -968,7 +977,7 @@
   <section class="glance" id="glance" aria-label="At a glance"></section>
   <div class="recipe-card">
     <div class="ck-top" id="ckTop">
-      <div class="label"><i class="sec-ic" id="labelIcon"></i>Bake along</div>
+      <div class="label"><i class="sec-ic" id="labelIcon"></i><span id="alongLabel">Bake along</span></div>
       <div class="ck-meta">
         <span class="ck-count" id="ckCount" aria-live="polite"></span>
         <button class="btn ck-focus" id="ckFocus" type="button" aria-keyshortcuts="F" title="Show one step at a time, full screen (press F; Esc to leave)">
@@ -988,7 +997,7 @@
   </div>
   <section class="comments" id="comments" aria-labelledby="commentsTitle">
     <h2 id="commentsTitle">Comments</h2>
-    <p class="comments-sub">Baked this? Tell me how it went, or ask a question. Sign in with GitHub to post.</p>
+    <p class="comments-sub"><span id="madeThis">Baked this?</span> Tell me how it went, or ask a question. Sign in with GitHub to post.</p>
     <div class="giscus" id="giscus"></div>
   </section>
   <footer><span class="sign"><img class="sign-avatar" src="images/thumbs/baker-portrait.webp" data-full="images/baker-portrait.webp" alt="Alborz" width="72" height="72" decoding="async" onerror="if (this.dataset.full) { this.src = this.dataset.full; delete this.dataset.full; } else this.replaceWith(this.alt)"></span>Baked with love <span class="slice" aria-hidden="true"></span> · <time id="recipeDate"></time></footer>
@@ -1146,6 +1155,9 @@
   const assumesDefaultSize = (title, sizes) =>
     /\bcake\b|cheesecake/i.test(title) && !/bundt|square|mold|mould|entreme/i.test(title) && !sizes.some((s) => PAN_SIZE.test(s));
 
+  // "section": "savory" in recipes.js puts a recipe in the Savory section under the bakes; everything else is a bake.
+  const isSavory = (r) => r.section === "savory";
+
   RECIPES.forEach((r) => {
     r.body = r.body || "";
     Object.assign(r, (({ name, sizes }) => ({ name, sizes }))(splitTitle(r.title)));
@@ -1173,7 +1185,7 @@
     // Card blurb: the recipe's own description of the cake. Recipes without one get a short line
     // about the cake rather than the first lines of the note (which are usually the ingredient list).
     r.description = String(r.description || "").trim();
-    r.teaser = r.description || `A homemade ${r.name.toLowerCase()}, baked from scratch and written down just the way I make it.`;
+    r.teaser = r.description || `A homemade ${r.name.toLowerCase()}, ${isSavory(r) ? "cooked" : "baked"} from scratch and written down just the way I make it.`;
     r.search = (r.title + " " + r.name + " " + (r.fa || "") + " " + r.description + " " + r.text).toLowerCase();
     // The note's own photo: the importer's "image" field, else the first picture in the note.
     const src = r.image || (r.isHTML && (r.body.match(/<img\b[^>]*?\ssrc\s*=\s*["']([^"']+)["']/i) || [])[1]);
@@ -1318,6 +1330,14 @@
       <circle cx="13" cy="11.5" r="2" fill="${IC.rose}" stroke="${IC.line}" stroke-width="1.4"/><circle cx="19.5" cy="11.5" r="2" fill="${IC.gold}" stroke="${IC.line}" stroke-width="1.4"/><path d="M28 11.5h8" stroke="${IC.line}" stroke-width="2" stroke-linecap="round"/>
       <rect x="12" y="21" width="24" height="15" rx="3" fill="${IC.gold2}" stroke="${IC.line}" stroke-width="2"/><path d="M15 32c3-6 15-6 18 0Z" fill="${IC.rose}" stroke="${IC.line}" stroke-width="1.6" stroke-linejoin="round"/>
       <path d="M16 24.5h6" stroke="#fff" stroke-width="1.8" stroke-linecap="round" opacity=".55"/><path d="M11 44v-3M37 44v-3" stroke="${IC.line}" stroke-width="2.4" stroke-linecap="round"/>`,
+    // a chef's knife, point up, for a savory recipe's instructions
+    knife: `<g transform="rotate(38 24 24)"><path d="M20 30V5c6 4 9.5 12 9.5 25Z" fill="#dfe5ea" stroke="${IC.line}" stroke-width="2.2" stroke-linejoin="round"/><path d="M26.3 28c-.2-6-1.3-10.5-3.3-14" stroke="#fff" stroke-width="1.8" fill="none" stroke-linecap="round"/>
+      <path d="M19.5 30h6.5v12.5c0 1.7-1.3 2.5-3.2 2.5s-3.3-.8-3.3-2.5Z" fill="${IC.rose}" stroke="${IC.line}" stroke-width="2.2" stroke-linejoin="round"/><circle cx="22.8" cy="34.5" r="1.1" fill="${IC.cream}"/><circle cx="22.8" cy="40" r="1.1" fill="${IC.cream}"/></g>
+      <path d="M11 11l1 2.4 2.4 1-2.4 1-1 2.4-1-2.4-2.4-1 2.4-1Z" fill="${IC.gold2}"/>`,
+    roast: `<path d="M6 33h36c0 5-3 8-7 8H13c-4 0-7-3-7-8Z" fill="${IC.gold2}" stroke="${IC.line}" stroke-width="2.2" stroke-linejoin="round"/>
+      <path d="M8 27c-1-8 6-14 15-14 10 0 18 4 18 12 0 5-4 8-9 8H16c-5 0-7.5-2-8-6Z" fill="#7a3b26" stroke="${IC.line}" stroke-width="2.2" stroke-linejoin="round"/>
+      <path d="M8 27c-.6-5 3-8 7.5-8 5 0 8.5 3 8.5 7.5 0 4-3 6.5-8 6.5s-7.5-2-8-6Z" fill="${IC.rose}" stroke="${IC.line}" stroke-width="2"/><path d="M12 27c2-2.5 5-3 7.5-1.5" stroke="${IC.cream}" stroke-width="1.7" fill="none" stroke-linecap="round"/>
+      <path d="M27 18c3 0 6 1 8 3M28 23c2 0 4 .6 5.5 2" stroke="${IC.gold}" stroke-width="1.7" fill="none" stroke-linecap="round"/><path d="M20 9c-1.5-2 1.5-3 0-5M28 9c-1.5-2 1.5-3 0-5" stroke="${IC.line}" stroke-width="1.8" fill="none" stroke-linecap="round" opacity=".5"/>`,
     pencil: `<rect x="8" y="6" width="26" height="34" rx="3" transform="rotate(-6 21 23)" fill="${IC.cream}" stroke="${IC.line}" stroke-width="2.2"/>
       <path d="M13 15.5l15-1.6M13.6 21.5l15-1.6M14.2 27.5l10-1" stroke="${IC.gold2}" stroke-width="2" stroke-linecap="round"/>
       <g transform="rotate(38 33 30)"><rect x="29.5" y="14" width="7" height="22" rx="1.2" fill="${IC.rose}" stroke="${IC.line}" stroke-width="2"/><path d="M29.5 36h7L33 43Z" fill="${IC.gold}" stroke="${IC.line}" stroke-width="1.8" stroke-linejoin="round"/><path d="M29.5 18h7" stroke="${IC.line}" stroke-width="1.8"/></g>`,
@@ -1331,6 +1351,7 @@
 
   // Which icon fits a recipe section heading. Order matters ("Cream cheese frosting" → frosting, not cake).
   const SECTION_ICONS = [
+    [/tri-?tip|steak|beef|\bsmok|\bsear\b/i, "roast"],
     [/frost|icing|butter ?cream|ganache|whip|meringue|pip/i, "cupcake"],
     [/glaze|drizzle|syrup|sauce|caramel|soak/i, "drizzle"],
     [/fill|jam|curd|compote|preserve/i, "jar"],
@@ -1377,7 +1398,7 @@
   }
 
   /* ---------- Cake illustrations (unique per recipe, generated from its name) ----------
-     Four shapes picked from the title (layer cake, loaf, bundt, Basque cheesecake), a palette picked from
+     Five shapes picked from the title (layer cake, loaf, bundt, Basque cheesecake, sliced roast), a palette picked from
      flavour words (chocolate, lemon, carrot…) or from a hash of the name, then lit with gradients so each
      reads like a little painted still life. Every call gets its own gradient ids so many can share a page. */
   const PALETTES = [
@@ -1390,13 +1411,15 @@
     { bg: "#f8e0e6", bg2: "#efbccb", sponge: "#f1d7a8", cream: "#fff8f6", top: "#e9a5b3", berry: "#c23b5f" }, // 6 strawberry
     { bg: "#efe3cc", bg2: "#e0c9a0", sponge: "#a0663b", cream: "#f6eadb", top: "#e8b862", berry: "#6b3b22" }, // 7 caramel
     { bg: "#f3e6d4", bg2: "#e6cba8", sponge: "#f3dcae", cream: "#fffaf2", top: "#5b3216", berry: "#e8b862" }, // 8 burnt basque
+    { bg: "#f1dcc4", bg2: "#dfb48c", sponge: "#5a2c1c", cream: "#fff3e2", top: "#c9705c", berry: "#f0a040" }, // 9 smoked meat
   ];
   const FLAVOURS = [
+    [/tri-?tip|smoked|brisket|steak|beef/i, 9],
     [/choc|cocoa|devil|mocha|brownie/i, 3], [/lemon|citrus|lime|yuzu/i, 1], [/carrot|pumpkin|spice|ginger/i, 5],
     [/basque|burnt/i, 8], [/straw|rose|cherry/i, 6], [/blue|lavender/i, 4], [/pistach|matcha|olive/i, 2],
     [/caramel|toffee|coffee|banana|brown butter/i, 7], [/rasp|berry|red velvet/i, 0],
   ];
-  const SHAPES = [[/cheesecake/i, "basque"], [/loaf|bread|pound|banana/i, "loaf"], [/bundt|olive oil|ring/i, "bundt"]];
+  const SHAPES = [[/tri-?tip|brisket|steak|roast beef/i, "roast"], [/cheesecake/i, "basque"], [/loaf|bread|pound|banana/i, "loaf"], [/bundt|olive oil|ring/i, "bundt"]];
   const hash = (s) => { let h = 2166136261; for (const c of s) { h ^= c.codePointAt(0); h = Math.imul(h, 16777619); } return h >>> 0; };
   let svgUid = 0;
   function cakeSVG(name) {
@@ -1428,7 +1451,27 @@
     const berry = (bx, by, r = 12) => `<circle cx="${bx}" cy="${by}" r="${r}" fill="url(#${u}be)"/><path d="M${bx} ${by - r} q4 -10 10 -12" stroke="#5f7d4a" stroke-width="3" fill="none" stroke-linecap="round"/><path d="M${bx + 2} ${by - r - 2} q10 -6 18 2 q-10 4 -18 -2Z" fill="#7fa05f"/>`;
     s += `<g class="cake">`;
 
-    if (shape === "loaf") {
+    if (shape === "roast") {
+      // a dark-crusted roast on a board, sliced: a row of overlapping slices with a blushing middle, rosemary and orange
+      const slice = (x, y, k) => `<g transform="translate(${x} ${y}) rotate(${-7 + k * 2})"><path d="M-30 34C-42 10-30-34 0-40c28 0 40 30 32 58-4 16-16 22-32 22-14 0-25 2-30-6Z" fill="${p.sponge}" stroke="#2c140c" stroke-width="2.5"/>
+        <path d="M-25 29C-34 8-24-28 1-33c22 1 32 26 25 48-4 13-13 17-26 17-12 0-21 3-25-3Z" fill="#a8705a"/><path d="M-17 21C-23 5-15-19 2-23c15 2 21 18 16 34-3 9-9 12-18 12-9 0-14 2-17-2Z" fill="${p.top}"/>
+        <path d="M-9 10c3-8 4-14 10-22M0 15c3-8 4-13 9-19" stroke="#fff" stroke-opacity=".3" stroke-width="2.5" fill="none" stroke-linecap="round"/></g>`;
+      const sprig = (x, y, r) => `<g transform="translate(${x} ${y}) rotate(${r})" stroke-linecap="round" fill="none"><path d="M0 0H78" stroke="#4d6a3c" stroke-width="3"/>${Array.from({ length: 12 }, (_, i) => `<path d="M${6 + i * 6} 0l9 ${i % 2 ? 10 : -10}" stroke="#6f8f55" stroke-width="3.4"/>`).join("")}</g>`;
+      s += `<ellipse cx="${cx}" cy="270" rx="178" ry="20" fill="url(#${u}sh)"/>`;
+      s += `<rect x="28" y="232" width="344" height="34" rx="14" fill="#a8703f"/><rect x="28" y="232" width="344" height="12" rx="6" fill="#c98f5a"/><path d="M50 254h120M210 257h130" stroke="#7d4f28" stroke-width="2" stroke-linecap="round" opacity=".5"/>`;
+      // the unsliced end: a tapering roast with a peppery bark
+      const bark = `M150 236C146 180 168 142 222 134c62-8 128 26 136 66 5 24-10 38-40 38H170c-12 0-19 2-20-2Z`;
+      s += `<path d="${bark}" fill="${p.sponge}" stroke="#2c140c" stroke-width="2.5"/><path d="${bark}" fill="url(#${u}sp)"/>`;
+      s += `<path d="M206 150c40-14 92 4 122 34" stroke="#fff" stroke-opacity=".22" stroke-width="8" fill="none" stroke-linecap="round"/>`;
+      for (let i = 0; i < 46; i++) {
+        const x = 206 + rnd("bx" + i, 126), y = 160 + Math.round((x - 206) * .22) + rnd("by" + i, 44);
+        s += `<circle cx="${x}" cy="${y}" r="${1.3 + (i % 3) * .7}" fill="${["#1d0c06", "#c98a4a", "#7f9b5f"][i % 3]}" opacity=".85"/>`;
+      }
+      s += slice(182, 192, 3) + slice(142, 196, 1.5) + slice(100, 199, 0);
+      s += sprig(214, 238, -6) + sprig(268, 246, 8);
+      s += `<g><circle cx="336" cy="226" r="24" fill="${p.berry}"/><circle cx="336" cy="226" r="20" fill="#fff1d6"/><circle cx="336" cy="226" r="17.5" fill="#f7b65a"/><path d="M318.5 226h35M327 211l18 30M345 211l-18 30" stroke="#fff1d6" stroke-width="2"/></g>`;
+      s += steam(cx + 26, 120);
+    } else if (shape === "loaf") {
       const x0 = 80, x1 = 320, y0 = 150, y1 = 252;
       s += `<ellipse cx="${cx}" cy="${y1 + 18}" rx="170" ry="20" fill="url(#${u}sh)"/>`;
       s += `<rect x="40" y="${y1 - 2}" width="320" height="22" rx="8" fill="#b98455"/><rect x="40" y="${y1 - 2}" width="320" height="6" rx="3" fill="#fff" opacity=".25"/>`;
@@ -1525,11 +1568,17 @@
   const firstSentence = (t) => { const s = (t.match(/^.*?[.!?](?=\s|$)/) || [t])[0]; return s.length > 90 ? s.slice(0, 88).replace(/\s+\S*$/, "") + "…" : s; };
 
   function renderBanner() {
-    const n = RECIPES.length;
+    const n = RECIPES.length, savory = RECIPES.filter(isSavory).length, bakes = n - savory;
     const newest = [...RECIPES].sort((a, b) => String(b.modified || "").localeCompare(String(a.modified || "")))[0];
     $("#stats").innerHTML =
-      `<div class="stat"><b>${n}</b><span>bake${n === 1 ? "" : "s"}</span></div>` +
+      `<div class="stat"><b>${bakes}</b><span>bake${bakes === 1 ? "" : "s"}</span></div>` +
+      (savory ? `<button class="stat" type="button" id="toSavory" title="Jump to the Savory section"><b>${savory}</b><span>savory</span></button>` : "") +
       (newest && newest.modified ? `<div class="stat"><b>${esc(fmtDate(newest.modified).split(",")[0])}</b><span>last updated</span></div>` : "");
+
+    $("#toSavory")?.addEventListener("click", () => {
+      if ($("#savory").hidden) { $("#q").value = ""; renderGrid(); } // a search was hiding it
+      $("#savory .toolbar").scrollIntoView({ behavior: calm ? "auto" : "smooth" });
+    });
 
     // Featured recipe — rotates every few seconds through the collection
     if (!n) { $("#feature").style.display = "none"; return; }
@@ -1572,12 +1621,20 @@
     const sort = $("#sort").value;
     const order = [...RECIPES].sort(sort === "new" ? (a, b) => String(b.modified || "").localeCompare(String(a.modified || "")) : (a, b) => a.name.localeCompare(b.name));
     const hit = (r) => !q || q.split(/\s+/).every((w) => r.search.includes(w));
-    const n = order.filter(hit).length;
-    $("#count").textContent = q ? `${n} of ${RECIPES.length}` : `${RECIPES.length}`;
-    const grid = $("#grid"), cards = order.map(cardFor);
-    // move cards only when the sort changed (keeps keyboard order = what you see); a search just hides some
-    if (cards.some((c, k) => grid.children[k] !== c)) grid.replaceChildren(...cards);
-    order.forEach((r, k) => { cards[k].hidden = !hit(r); });
+    // two sections, sorted and searched together: the bakes, then Savory (hidden when nothing in it matches)
+    const fill = (grid, count, list) => {
+      const n = list.filter(hit).length, cards = list.map(cardFor);
+      count.textContent = q ? `${n} of ${list.length}` : `${list.length}`;
+      // move cards only when the sort changed (keeps keyboard order = what you see); a search just hides some
+      if (cards.some((c, k) => grid.children[k] !== c)) grid.replaceChildren(...cards);
+      list.forEach((r, k) => { cards[k].hidden = !hit(r); });
+      return n;
+    };
+    const grid = $("#grid");
+    const bakes = fill(grid, $("#count"), order.filter((r) => !isSavory(r)));
+    const savory = fill($("#savoryGrid"), $("#savoryCount"), order.filter(isSavory));
+    $("#savory").hidden = !savory;
+    const n = bakes + savory;
     let empty = grid.querySelector(":scope > .empty");
     if (n) { empty?.remove(); return; }
     if (!empty) { empty = document.createElement("div"); empty.className = "empty"; empty.style.gridColumn = "1/-1"; grid.append(empty); }
@@ -2005,8 +2062,23 @@
       other: bowl("#e4d8c8", [[12, 18, "#f3d36b"], [17, 15, "#5b3522"], [22, 17, "#f5f2eb"], [27, 18, "#d9573f"], [19.5, 19, "#b07a4a"], [14.5, 20, "#a9d3e8"], [25, 20.5, "#5f9a4a"]]
         .map(([x, y, c]) => `<circle cx="${x}" cy="${y}" r="2.4" fill="${c}" stroke-width="1"/>`).join("")),
     };
+    Object.assign(ICONS, {
+      // savory
+      beef: S(`<path d="M5 22C4 13 12 7 21 8c9 .5 15 6 14 13-1 6-6 5-10 8-4 2.5-7 4-12 3-5-.8-7.5-5-8-10z" fill="#f6e6d2"/><path d="M8 21.5C8 14.5 14 10 21 10.5c7 .5 12 4.5 11.5 10-.8 4-5 4-9 6.5-3.5 2-6 3.5-10 2.5-3.5-.8-5.5-4-5.5-8z" fill="#c0503f"/>
+        <path d="M13 17c2 1.5 4 1 6-1M22 15.500c2 1 4 1 6 0M13 24c2-1.5 4-1.5 6 0M22 22c1.5-1 3-1 5-.5" fill="none" stroke="#f6e6d2" stroke-width="1.5"/>`),
+      // a kiwi cut in half: fuzzy brown skin, green flesh, a ring of seeds around the pale core
+      kiwi: S(`<ellipse cx="14" cy="16" rx="9.5" ry="8" fill="#8a6239" transform="rotate(-20 14 16)"/>${shine("M8.5 14c.8-2 2-3 3.8-3.6")}<circle cx="24" cy="24" r="11.5" fill="#8a6239"/><circle cx="24" cy="24" r="9.8" fill="#8fbf3f" stroke-width="1"/><ellipse cx="24" cy="24" rx="3.4" ry="2.8" fill="#f1f3d0" stroke="none"/>
+        ${dots([0, 45, 90, 135, 180, 225, 270, 315].map((a) => [24 + 5.6 * Math.cos(a * Math.PI / 180), 24 + 5.6 * Math.sin(a * Math.PI / 180)]), "#2b2522", 1)}`),
+      pepper: S(`<path d="M15 13h10l2 18a2 2 0 0 1-2 2H15a2 2 0 0 1-2-2z" fill="#7a4a2a"/><path d="M14 9.500c0-2 2.7-3 6-3s6 1 6 3L25 13H15z" fill="#a0592e"/><circle cx="20" cy="4.8" r="1.7" fill="#c4cad0"/>${shine("M16.5 17l-.8 11")}${dots([[7, 31], [9.5, 34], [32, 30], [34, 33.5], [30, 34.5]], "#2b2522", 1.3)}`),
+      garlic: S(`<path d="M20 6c0 4 2 6 6 8.5 4.5 3 7 6.5 6 11.5-1 4.5-6 7-12 7S9 30.5 8 26c-1-5 1.5-8.5 6-11.5 4-2.5 6-4.5 6-8.500z" fill="#fbf5ea"/><path d="M20 12c-4 5-5.5 13-3 20.500M20 12c4 5 5.5 13 3 20.5" fill="none" stroke-opacity=".5"/><path d="M12 21c-.8 2-.8 4 0 6" fill="none" stroke="#b58ab0" stroke-width="1.6"/>`),
+      garlicPowder: jar("#efe3c4", "#7f9b5f", `<path d="M20 19.500c0 1.5 3.5 2.5 3.5 5a3.5 2.3 0 0 1-7 0c0-2.5 3.5-3.5 3.5-5z" fill="#fbf5ea" stroke-width="1"/>`),
+      onionPowder: jar("#e6cf9f", "#7f9b5f", `<path d="M20 19c1 1.5 4 2 4 4.500a4 2.8 0 0 1-8 0c0-2.5 3-3 4-4.500z" fill="#c98a4a" stroke-width="1"/>`),
+      paprika: jar("#b23a22", "#7f9b5f", `<path d="M15.5 21.500c2 3.5 5 4.5 9 3.5-1-3-3-4.5-6-4.500z" fill="#c0392b" stroke-width="1"/>`),
+      herb: S(`<path d="M9 34C15 25 22 15 31 6" fill="none" stroke="#5f7a2a" stroke-width="2"/>${[[12, 29], [15.5, 24.5], [19, 19.5], [23, 14.5], [27, 10]].map(([x, y]) => `<path d="M${x} ${y}c-3-.5-5.5-3-6-6 3.5 0 6 2.5 6 6zM${x} ${y}c1 3 4 4.5 7.5 4-.5-3-4-5-7.5-4z" fill="#7f9b5f" stroke-width="1"/>`).join("")}`),
+    });
     // first match wins, so specific names ("baking powder", "cocoa powder") come before general ones ("powder", "choc")
     return [
+      [/tri-?tip|beef|steak|brisket/, "beef"], [/garlic powder/, "garlicPowder"], [/garlic/, "garlic"], [/onion/, "onionPowder"], [/paprika|cayenne|chil[li]i?/, "paprika"], [/pepper/, "pepper"], [/rosemary|thyme/, "herb"], [/kiwi/, "kiwi"],
       [/nutella/, "nutella"], [/biscoff (?:biscu|cookie)/, "biscoffBiscuit"], [/biscoff/, "biscoff"], [/oreo/, "oreo"], [/chip/, "chips"], [/dark choc|choc\w* dark/, "dark"],
       [/cocoa|cacao/, "cocoa"], [/choc/, "choc"], [/wafer/, "wafer"],
       [/crush|crumb/, "crumbs"], [/graham|gram cracker|cracker/, "graham"], [/biscu|cookie/, "biscuit"],
@@ -2028,13 +2100,14 @@
   const SLOTS = ["c1", "c2", "c3", "c4", "c5", "c6"];
   function renderGlance(r) {
     const a = analyze(r), tiles = [];
-    // oven: half-dial gauge from 140 °C to 240 °C
+    // oven: half-dial gauge from 140 °C to 240 °C (a savory recipe's grill: 60 °C to 260 °C, as smoking runs low)
     if (a.temp) {
-      const f = Math.max(0, Math.min(1, (a.temp.c - 140) / 100)), L = Math.PI * 20;
+      const [lo, hi] = isSavory(r) ? [60, 260] : [140, 240];
+      const f = Math.max(0, Math.min(1, (a.temp.c - lo) / (hi - lo))), L = Math.PI * 20;
       tiles.push(`<div class="viz"><svg viewBox="0 0 52 40" aria-hidden="true"><path class="track" d="M6 30a20 20 0 0 1 40 0" fill="none" stroke-width="6" stroke-linecap="round"/>
         <path class="fill" d="M6 30a20 20 0 0 1 40 0" fill="none" stroke-width="6" stroke-linecap="round" stroke-dasharray="${L}" stroke-dashoffset="${L * (1 - f)}"/>
         <g class="needle" style="transform:rotate(${-90 + 180 * f}deg)"><path d="M26 30V14" stroke="currentColor" stroke-width="2.4" stroke-linecap="round"/></g><circle cx="26" cy="30" r="3.2" fill="currentColor"/></svg></div>
-        <div><b>${esc(a.temp.label)}</b><span>oven</span></div>`);
+        <div><b>${esc(a.temp.label)}</b><span>${isSavory(r) ? "smoker" : "oven"}</span></div>`);
     }
     // total time: a ring split into hands-on work, oven and waiting (cooling, chilling, freezing, resting)
     if (a.time) {
@@ -2045,7 +2118,7 @@
         return `<circle cx="26" cy="26" r="20" fill="none" stroke-width="6" style="stroke:var(${c})" transform="rotate(${rot} 26 26)" stroke-dasharray="${len} ${C}" class="arc"/>`;
       }).join("");
       // the total sits beside the ring once; the ring and the legend under it show its parts
-      const legend = [["hands", "--c3", "manual work"], ["oven", "--accent", "cooking"], ["wait", "--c2", "cooling & chilling"]].filter(([k]) => T[k] > 0)
+      const legend = [["hands", "--c3", "manual work"], ["oven", "--accent", "cooking"], ["wait", "--c2", isSavory(r) ? "chilling & resting" : "cooling & chilling"]].filter(([k]) => T[k] > 0)
         .map(([k, c, name]) => `<li style="--c:var(${c})"><b>${esc(fmtDur(T[k]))}</b> ${name}</li>`).join("");
       tiles.push(`<div class="viz"><svg viewBox="0 0 52 52" aria-hidden="true"><circle class="track" cx="26" cy="26" r="20" fill="none" stroke-width="6"/>${arcs}
         <path d="M26 18v8l5 3" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round" opacity=".7"/></svg></div>
@@ -2071,6 +2144,7 @@
     let html = `<h2>At a glance</h2><div class="tiles" style="--cols:${cols}">${tiles.map((x, i) => `<div class="tile${x.includes("time-parts") ? " time" : ""}" style="--i:${i}">${x}</div>`).join("")}</div>`;
     // each bar wears its ingredient's own colour; first matching name wins, so specific names come before general ones
     const INGREDIENT_COLOURS = [
+      [/tri-?tip|beef|steak|brisket/, "#c0503f"], [/garlic|onion/, "#efe3c4"], [/paprika|cayenne/, "#b23a22"], [/pepper/, "#2b2522"], [/rosemary|thyme/, "#7f9b5f"], [/kiwi/, "#8fbf3f"],
       [/dark choc|choc\w* dark/, "#3b2418"], [/nutella/, "#5a3524"], [/oreo/, "#2b2522"], [/choc|cocoa/, "#5b3522"],
       [/biscoff/, "#b8692e"], [/wafer/, "#e9c98f"], [/graham|gram cracker|biscu|cookie|cracker/, "#c99a5f"],
       [/coconut/, "#f1ece2"], [/walnut/, "#8a5a36"], [/nutmeg|cinnamon|ginger|clove|spice/, "#a0592e"], [/cardamom/, "#9bb35a"], [/hazelnut|almond|pecan|nut/, "#9c6a3e"],
@@ -2088,11 +2162,11 @@
       const top = a.items.slice(0, a.items.length > 8 ? 7 : 8), rest = a.items.slice(top.length), parts = top.map((x) => ({ ...x }));
       if (rest.length) parts.push({ name: rest.length === 1 ? rest[0].name : `other (${rest.length})`, g: rest.reduce((s, x) => s + x.g, 0), other: true });
       const max = Math.max(...parts.map((x) => x.g));
-      const pct = (g) => Math.round((g / a.total) * 100);
+      const pct = (g) => Math.round((g / a.total) * 100) || "<1";
       const cap = (s) => s.charAt(0).toUpperCase() + s.slice(1);
       html += `<div class="comp"><div class="comp-head"><h3>What goes in, by weight</h3><small>ml counted as g, eggs ≈ 50 g</small></div>
         <ul class="bars" aria-label="Ingredients by weight">${parts.map((x, i) =>
-          `<li class="brow" data-k="${i}">${((ico) => ico ? `<span class="bico" aria-hidden="true" style="--i:${i}">${ico}</span>` : `<span class="bname">${esc(cap(x.name))}</span>`)(ingredientIcon(x.other ? "other (" : x.name))}<span class="btrack"><span class="seg" tabindex="0" style="--w:${(x.g / max).toFixed(4)};--c:${x.other ? "var(--c-other)" : ingredientColour(x.name)};--i:${i}" data-tip="<b>${esc(cap(x.name))}</b><br>${fmtG(x.g)} · ${pct(x.g)}%" aria-label="${esc(x.name)}: ${fmtG(x.g)}, ${pct(x.g)} percent"></span></span><span class="bval"><b>${fmtG(x.g)}</b><em>${pct(x.g)}%</em></span></li>`).join("")}</ul></div>`;
+          `<li class="brow" data-k="${i}">${((ico) => ico ? `<span class="bico" aria-hidden="true" style="--i:${i}">${ico}</span>` : `<span class="bname">${esc(cap(x.name))}</span>`)(ingredientIcon(x.other ? "other (" : x.name))}<span class="btrack"><span class="seg" tabindex="0" style="--w:${(x.g / max).toFixed(4)};--c:${x.other ? "var(--c-other)" : ingredientColour(x.name)};--i:${i}" data-tip="<b>${esc(cap(x.name))}</b><br>${fmtG(x.g)} · ${esc(esc(pct(x.g)))}%" aria-label="${esc(x.name)}: ${fmtG(x.g)}, ${pct(x.g)} percent"></span></span><span class="bval"><b>${fmtG(x.g)}</b><em>${esc(pct(x.g))}%</em></span></li>`).join("")}</ul></div>`;
     }
     const g = $("#glance");
     g.innerHTML = html; // the dials are drawn at their final values: nothing sweeps or grows on first show
@@ -2536,9 +2610,9 @@
   // up to ~200 ms per keystroke while it snapshotted every card.
   function regrid() {
     if (calm) { renderGrid(); return; }
-    const grid = $("#grid"), live = () => [...grid.querySelectorAll(":scope > .card:not([hidden])")];
+    const live = () => [...document.querySelectorAll(".grid > .card:not([hidden])")];
     const was = $("#count").textContent, before = new Map(live().map((c) => [c, c.getBoundingClientRect()]));
-    grid.querySelectorAll(":scope > .card").forEach((c) => c.getAnimations().forEach((a) => { if (a.id === "glide") a.cancel(); }));
+    document.querySelectorAll(".grid > .card").forEach((c) => c.getAnimations().forEach((a) => { if (a.id === "glide") a.cancel(); }));
     renderGrid();
     const vh = innerHeight;
     live().forEach((c) => {
@@ -2857,7 +2931,7 @@
     } else html += `<p class="ck-empty">The amounts are given in each step below.</p>`;
     html += `</section>`;
     if (s.stages.length) {
-      html += `<section class="ck-sec">${head("whisk", "Instructions", s.stages.length > 1 ? `<small>${s.stages.length} stages</small>` : "")}`;
+      html += `<section class="ck-sec">${head(isSavory(r) ? "knife" : "whisk", "Instructions", s.stages.length > 1 ? `<small>${s.stages.length} stages</small>` : "")}`;
       for (const st of s.stages) {
         const label = st.letter ? `<h3 class="ck-group"><span class="stage-tag">Stage ${st.letter}</span>${esc(st.name || "")}</h3>` : (st.name ? `<h3 class="ck-group">${esc(st.name)}</h3>` : "");
         html += `<div class="ck-stage">${label}<ol class="ck-list">${st.items.map((l, i) => item("s", st.name, l, i + 1)).join("")}</ol>${raws(st)}</div>`;
@@ -3071,6 +3145,8 @@
     $("#rVideo").innerHTML = videoHTML(r);
     $("#rInsta").innerHTML = instaHTML(r);
     $(".recipe-top").style.setProperty("--tint", PALETTES[(FLAVOURS.find(([re]) => re.test(r.title)) || [, hash(r.title) % PALETTES.length])[1]].bg2);
+    $("#alongLabel").textContent = isSavory(r) ? "Cook along" : "Bake along";
+    $("#madeThis").textContent = isSavory(r) ? "Cooked this?" : "Baked this?";
     renderGlance(r);
     setDate($("#recipeDate"), r.modified || r.created);
     const body = $("#rBody");
@@ -3185,6 +3261,7 @@
   }
   // Page section icons
   $("#h2Icon").innerHTML = iconSVG("cake");
+  $("#savoryIcon").innerHTML = iconSVG("roast");
   $("#labelIcon").innerHTML = iconSVG("pencil");
   document.querySelectorAll("footer .slice").forEach((el) => { el.innerHTML = iconSVG("slice", "", true); });
   setDate($("#indexDate"), new Date().toISOString());

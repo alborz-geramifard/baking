@@ -34,6 +34,7 @@ KCAL = {  # kcal per 100 g
     "banana": 89, "raspberries": 52, "raisins": 299, "passion fruit juice": 51,
     "orange juice": 45, "orange zest": 97, "lemon juice": 22, "marmalade": 246,
     "vanilla": 288, "instant coffee": 353, "spices": 300, "sesame": 573,
+    "tri-tip": 177, "garlic": 149, "kiwi": 61,  # tri-tip: raw, lean and fat, trimmed
     "water": 0, "rose water": 0, "coffee": 1,
 }
 EGG, WHITE, YOLK = 50, 33, 17  # grams in one large egg, white, yolk
@@ -165,6 +166,10 @@ RECIPES = {
     "walnute-sponge-coffee-cake": [
         ("egg", 300), ("sugar", 250), ("cake flour", 130), ("cornstarch", 20), ("baking powder", 5.5),
         ("vanilla", 5), ("instant coffee", 8.5), ("heavy cream", 220), ("butter", 20), ("walnuts", 70)],
+    "smoked-tri-tip": [
+        ("tri-tip", 1814), ("kiwi", 105), ("oil", 40), ("orange zest", 6), ("salt", 9),
+        ("spices", 7 + 9 + 5 + 5 + 2 + 1 + 1),  # pepper, garlic and onion powder, paprika, rosemary, cayenne, butter's pepper
+        ("butter", 3 * TBSP["butter"]), ("garlic", 9)],
 }
 
 OPTIONAL = {  # (label, ingredients) for parts the recipe marks optional
