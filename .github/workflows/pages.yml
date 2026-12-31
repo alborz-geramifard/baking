@@ -22,6 +22,7 @@ env:
   #              only the username and password in the repo secrets
   #              SITE_USERNAME and SITE_PASSWORD open them. If either secret
   #              is missing, the "back soon" page is published instead.
+  #              SITE_USERNAME_2 and SITE_PASSWORD_2 are an optional second login.
   #   "public" - the recipes are published as they are, for anyone.
   #   "closed" - only closed.html is published.
   SITE_ACCESS: "login"
@@ -55,6 +56,9 @@ jobs:
         env:
           SITE_USERNAME: ${{ secrets.SITE_USERNAME }}
           SITE_PASSWORD: ${{ secrets.SITE_PASSWORD }}
+          # Optional second login. For a third, add the same two lines with _3.
+          SITE_USERNAME_2: ${{ secrets.SITE_USERNAME_2 }}
+          SITE_PASSWORD_2: ${{ secrets.SITE_PASSWORD_2 }}
         run: |
           mkdir _site
           touch _site/.nojekyll
